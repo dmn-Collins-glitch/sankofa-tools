@@ -210,6 +210,7 @@ textarea#inp::placeholder{color:var(--t4);font-family:var(--fm);font-size:11px;l
 .bk-weakbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.2rem 0 .8rem;font-family:var(--fm);font-size:11px;color:var(--t3)}
 .bk-foot{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.2rem;align-items:center}
 </style>
+<meta name="theme-color" content="#0E0B14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sankofa"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 
@@ -1531,5 +1532,6 @@ function setModel(v){try{localStorage.setItem('de_model',v)}catch(e){}}
 
 updateHeader();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

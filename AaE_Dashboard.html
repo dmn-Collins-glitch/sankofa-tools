@@ -906,6 +906,7 @@ button,input,select,textarea{border-radius:0}
 .bk-age.stale{color:var(--amber)}
 .bk-warn{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem .85rem;margin-bottom:.8rem;background:var(--amber-bg,var(--bg2));border:1px solid var(--amber-dim);color:var(--amber);font-family:var(--fm);font-size:11px}
 </style>
+<meta name="theme-color" content="#0E0B14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sankofa"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
 <div class="page">
@@ -2350,5 +2351,6 @@ if(localStorage.getItem('v11_debriefOpen')==='1'){
 restoreSecState();
 renderAll();checkSetup();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

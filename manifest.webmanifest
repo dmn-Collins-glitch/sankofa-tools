@@ -1,0 +1,14 @@
+{
+  "name": "Sankofa",
+  "short_name": "Sankofa",
+  "description": "Applied AI Accelerator: dashboard, drills and plan.",
+  "start_url": "./AaE_Dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0E0B14",
+  "theme_color": "#0E0B14",
+  "icons": [
+    {"src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
