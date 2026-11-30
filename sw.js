@@ -1,8 +1,8 @@
-// Sankofa offline layer (hosted only; not registered on localhost).
+// ANKO offline layer (formerly Sankofa; cache names keep the old name) (hosted only; not registered on localhost).
 // Own files: network first, so updates arrive when online; cached copy offline.
 // Pyodide and fonts: cached after first use, so drills grade with no signal.
 // The Anthropic API is never cached. Bump VERSION to refresh the cache.
-const VERSION = 'sankofa-1';
+const VERSION = 'sankofa-2';
 const FILES = ['./', './AaE_Dashboard.html', './AaE_Drill_Engine.html',
   './Sankofa_Transfer.html', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-512.png'];
 const RUNTIME = 'sankofa-runtime-1';

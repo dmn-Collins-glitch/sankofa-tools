@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0E0B14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png">
-<title>Sankofa · Move your data</title>
+<title>ANKO · Move your data</title>
 <style>
 body{margin:0;background:#0E0B14;color:#E8DFC8;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:640px;margin:auto;padding:32px 20px 60px}
@@ -16,20 +16,20 @@ input[type=file]{display:none}
 .list{font:13px ui-monospace,Menlo,monospace;color:#9E93B5;margin-top:8px}
 </style></head>
 <body><main>
-<p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8F7BB8">Sankofa · one-time move</p>
+<p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8F7BB8">ANKO · one-time move</p>
 <h1>Move your data</h1>
-<p>Moves your Dashboard and Drill Engine progress from one address to another, such as from <b>localhost</b> to the installed app. Only Sankofa data moves. Your API key never goes into the file, and nothing from other apps on the same address (like Field Ops) is touched.</p>
+<p>Moves your Dashboard and Drill Engine progress from one address to another, such as from <b>localhost</b> to the installed app. Only ANKO data moves. Your API key never goes into the file, and nothing from other apps on the same address (like Field Ops) is touched.</p>
 
 <div class="card"><h2>1. On the old address: save</h2>
 <p id="found">Checking…</p>
-<button id="save">Save my Sankofa data</button>
+<button id="save">Save my ANKO data</button>
 <div class="msg" id="saveMsg"></div></div>
 
 <div class="card"><h2>2. On the new address: load</h2>
 <p>Open this same page on the new address, then pick the file you saved.</p>
 <label class="btn" for="file">Choose the saved file</label><input id="file" type="file" accept=".json,application/json">
 <div class="msg" id="loadMsg"></div>
-<div id="confirm" hidden><p id="preview"></p><button id="apply">Replace this address’s Sankofa data</button> <button class="ghost" id="cancel">Cancel</button></div></div>
+<div id="confirm" hidden><p id="preview"></p><button id="apply">Replace this address’s ANKO data</button> <button class="ghost" id="cancel">Cancel</button></div></div>
 
 <div class="card"><h2>3. Last step, by hand</h2>
 <p>Open the Drill Engine on the new address and enter your API key once. It stays on that device only.</p></div>
@@ -39,7 +39,7 @@ input[type=file]{display:none}
 const OK=k=>k!=='de_api_key'&&(/^v(9d|10|11|13|14)_/.test(k)||k==='de3'||k==='de_model'||k.startsWith('drill_engine_'));
 const mine=()=>Object.keys(localStorage).filter(OK).sort();
 const $=id=>document.getElementById(id);
-function refresh(){const k=mine();$('found').textContent=k.length?k.length+' Sankofa items found on '+location.host+'.':'No Sankofa data on '+location.host+' yet.';}
+function refresh(){const k=mine();$('found').textContent=k.length?k.length+' ANKO items found on '+location.host+'.':'No ANKO data on '+location.host+' yet.';}
 refresh();
 $('save').onclick=()=>{const data={};mine().forEach(k=>data[k]=localStorage.getItem(k));
  if(!Object.keys(data).length){$('saveMsg').textContent='Nothing to save here.';return;}
@@ -49,11 +49,11 @@ $('save').onclick=()=>{const data={};mine().forEach(k=>data[k]=localStorage.getI
  $('saveMsg').textContent=Object.keys(data).length+' items saved to your Downloads. API key left out on purpose.';};
 let pending=null;
 $('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
- try{const doc=JSON.parse(await f.text());if(doc.app!=='sankofa-transfer'||!doc.data)throw Error('This isn’t a Sankofa transfer file.');
+ try{const doc=JSON.parse(await f.text());if(doc.app!=='sankofa-transfer'||!doc.data)throw Error('This isn’t an ANKO transfer file.');
   const keys=Object.keys(doc.data).filter(OK),skipped=Object.keys(doc.data).length-keys.length;
-  if(!keys.length)throw Error('No Sankofa data in this file.');
+  if(!keys.length)throw Error('No ANKO data in this file.');
   pending={doc,keys};$('loadMsg').textContent='';
-  $('preview').textContent=keys.length+' items from '+doc.from+', saved '+String(doc.exported).slice(0,10)+(skipped?' ('+skipped+' unrelated items ignored)':'')+'. This replaces any Sankofa data already on '+location.host+'.';
+  $('preview').textContent=keys.length+' items from '+doc.from+', saved '+String(doc.exported).slice(0,10)+(skipped?' ('+skipped+' unrelated items ignored)':'')+'. This replaces any ANKO data already on '+location.host+'.';
   $('confirm').hidden=false;}
  catch(e){$('loadMsg').textContent=e.message;$('confirm').hidden=true;}};
 $('apply').onclick=()=>{if(!pending)return;pending.keys.forEach(k=>localStorage.setItem(k,pending.doc.data[k]));

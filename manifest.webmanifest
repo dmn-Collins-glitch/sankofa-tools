@@ -1,6 +1,6 @@
 {
-  "name": "Sankofa",
-  "short_name": "Sankofa",
+  "name": "ANKO",
+  "short_name": "ANKO",
   "description": "Applied AI Accelerator: dashboard, drills and plan.",
   "start_url": "./AaE_Dashboard.html",
   "scope": "./",
