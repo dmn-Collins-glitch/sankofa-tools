@@ -1,6 +1,6 @@
 # Sankofa tools
 
-Sankofa is an Akan principle: reach back, understand where you are, and move forward with intention. This repo is how I put that into practice while I build toward applied AI engineering. It holds the tools I use to learn, practice and plan, built as I go and used every day.
+Sankofa is an Akan principle: reach back, understand where you are, and move forward with intention. It's the philosophy behind all my work. This repo is ANKO, the accelerator where I put it into practice while I build toward applied AI engineering. It holds the tools I use to learn, practice and plan, built as I go and used every day.
 
 ## Try it
 
