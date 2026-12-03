@@ -905,6 +905,20 @@ button,input,select,textarea{border-radius:0}
 .bk-age{font-family:var(--fm);font-size:10px;color:var(--text-3);margin:0 .5rem}
 .bk-age.stale{color:var(--amber)}
 .bk-warn{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem .85rem;margin-bottom:.8rem;background:var(--amber-bg,var(--bg2));border:1px solid var(--amber-dim);color:var(--amber);font-family:var(--fm);font-size:11px}
+/* ── v2 THREADS (hub prototype) ───────────────────── */
+.th-today{font-family:var(--fm);font-size:10px;color:var(--text-3);letter-spacing:.08em;text-transform:uppercase;padding:.6rem 1.25rem 0}
+.th-list{padding:.75rem 1.25rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.th-row{border:1px solid var(--border);background:var(--surface2);padding:.65rem .8rem;display:grid;grid-template-columns:1fr auto;gap:.2rem .75rem;align-items:start}
+.th-name{font-family:var(--fm);font-size:10px;color:var(--text-3);letter-spacing:.1em;text-transform:uppercase}
+.th-name b{color:var(--teal);font-weight:500;margin-left:.4rem}
+.th-next{grid-column:1/2;font-size:13.5px;color:var(--text);line-height:1.45;outline:none;min-height:1.2em;cursor:text}
+.th-next:empty:before{content:'Write the next action';color:var(--text-4)}
+.th-next:focus{box-shadow:0 1px 0 var(--teal-dim)}
+.th-last{grid-column:1/2;font-family:var(--fm);font-size:10px;color:var(--text-4)}
+.th-done{grid-row:1/3;grid-column:2;align-self:center;font-family:var(--fm);font-size:10px;letter-spacing:.08em;background:none;border:1px solid var(--border-mid);color:var(--text-3);padding:.35rem .6rem;cursor:pointer}
+.th-done:hover{color:var(--teal);border-color:var(--teal-dim)}
+.th-row.parked{opacity:.5}
+.th-empty{font-size:12.5px;color:var(--text-3);line-height:1.6}
 </style>
 <meta name="theme-color" content="#0E0B14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ANKO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
@@ -925,9 +939,9 @@ button,input,select,textarea{border-radius:0}
   <!-- Header -->
   <div class="hdr fade-up">
     <div class="hdr-left">
-      <div class="hdr-brand"><svg class="hdr-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 C29 6 34 13 34 20 C34 27.5 28 33 20.5 33 C15.5 33 12 30.5 10.5 27.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M10.5 27.5 L10.5 20.5 M10.5 27.5 L17 27" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20" cy="6" r="3.4" fill="currentColor"/></svg>ANKO · DAMON · APPLIED AI ACCELERATOR</div>
+      <div class="hdr-brand"><svg class="hdr-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 C29 6 34 13 34 20 C34 27.5 28 33 20.5 33 C15.5 33 12 30.5 10.5 27.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M10.5 27.5 L10.5 20.5 M10.5 27.5 L17 27" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20" cy="6" r="3.4" fill="currentColor"/></svg>ANKO · DAMON · HUB</div>
       <div class="hdr-pills">
-        <span class="pill pill-phase" id="hdrPhase" onclick="cyclePhaseOverride()" style="cursor:pointer" title="Milestone-driven, not week-locked — click to set the current phase manually">PHASE —</span>
+        <span class="pill pill-phase" id="hdrPhase" onclick="cycleSeason()" style="cursor:pointer" title="Seasons, not week numbers. Click to move to the next season on a Sunday">SEASON —</span>
       </div>
     </div>
     <div class="hdr-right">
@@ -969,8 +983,22 @@ button,input,select,textarea{border-radius:0}
 
   <div class="bk-warn" id="bkWarn" style="display:none"><span></span><button class="bk-btn" onclick="exportData()">⬇ Export now</button></div>
 
-  <!-- Today's Mission -->
-  <div class="mission-block collapse-panel open fade-up fade-up-3" id="secMission">
+  <!-- v2 Threads: one next action per live thread (hub prototype) -->
+  <div class="panel collapse-panel open fade-up fade-up-3" id="secThreads" style="margin-bottom:1rem">
+    <div class="panel-head collapse-head" onclick="toggleSec('secThreads')">
+      <div class="hdr-grp-l"><span class="panel-title">Threads · Next Actions</span><span class="collapse-ledger" id="threadsLedger">—</span></div>
+      <div class="hdr-grp-r"><span class="panel-meta">no due dates</span>
+        <svg class="collapse-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 C29 6 34 13 34 20 C34 27.5 28 33 20.5 33 C15.5 33 12 30.5 10.5 27.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M10.5 27.5 L10.5 20.5 M10.5 27.5 L17 27" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20" cy="6" r="3.8" fill="currentColor"/></svg>
+      </div>
+    </div>
+    <div class="collapse-body">
+      <div class="th-today" id="thToday"></div>
+      <div class="th-list" id="thList"></div>
+    </div>
+  </div>
+
+  <!-- Today's Mission (v1, hidden in v2: threads carry the next move) -->
+  <div class="mission-block collapse-panel open fade-up fade-up-3" id="secMission" hidden>
     <div class="mission-head collapse-head" onclick="toggleSec('secMission')">
       <div class="mission-head-left">
         <span class="mission-title">▸ TODAY'S MISSION</span>
@@ -1167,7 +1195,7 @@ button,input,select,textarea{border-radius:0}
   </div>
 
   <!-- This Week -->
-  <div class="week-panel collapse-panel fade-up fade-up-5" id="secWeek">
+  <div class="week-panel collapse-panel fade-up fade-up-5" id="secWeek" hidden>
     <div class="week-head collapse-head" onclick="toggleSec('secWeek')">
       <div class="hdr-grp-l">
         <span class="week-title">This Week</span>
@@ -1184,7 +1212,7 @@ button,input,select,textarea{border-radius:0}
   </div>
 
   <!-- Phase Brief -->
-  <div class="phase-brief" id="phaseBrief">
+  <div class="phase-brief" id="phaseBrief" hidden>
     <div class="pb2-header" onclick="togglePhaseBrief()">
       <div class="pb2-left">
         <div class="pb2-num" id="pb2Num">1</div>
@@ -1211,7 +1239,7 @@ button,input,select,textarea{border-radius:0}
   </div>
 
   <!-- Phase Bars -->
-  <div class="pb-panel collapse-panel" id="secPhases">
+  <div class="pb-panel collapse-panel" id="secPhases" hidden>
     <div class="pb-head collapse-head" onclick="toggleSec('secPhases')" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0">
       <div class="hdr-grp-l"><span>Phase Progress</span><span class="collapse-ledger" id="phasesLedger">—</span></div>
       <svg class="collapse-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 C29 6 34 13 34 20 C34 27.5 28 33 20.5 33 C15.5 33 12 30.5 10.5 27.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M10.5 27.5 L10.5 20.5 M10.5 27.5 L17 27" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20" cy="6" r="3.8" fill="currentColor"/></svg>
@@ -1264,7 +1292,7 @@ button,input,select,textarea{border-radius:0}
   </div>
 
   <div class="footer-meta">
-    v11.1 &nbsp;·&nbsp; SNKF Intelligence Protocol updated &nbsp;·&nbsp;
+    v12 · ANKO v2 &nbsp;·&nbsp; SNKF Intelligence Protocol updated &nbsp;·&nbsp;
     <span style="opacity:.6">Plan + Protocol links require AaE_Plan.html in the same folder</span> &nbsp;·&nbsp;
     <span class="rl" onclick="resetStart()">reset start date</span>
   </div>
@@ -1773,23 +1801,52 @@ function toggleTheme(){
   localStorage.setItem('v11_theme',next);
 }
 
+// ── v2 HUB STATE ──────────────────────────────────────
+// Threads, season and rhythm live only on this device (v15_hub), never in this public file.
+// Load them once per device with Import JSON (a threads file or a full backup).
+const V2_NORTH_STAR='Build AI systems you can trust to act in the real world. <strong>Projects first, certs as checkpoints, one next action per thread.</strong>';
+let hub={season:1,rhythm:[],threads:[]};
+function loadHub(){try{const h=JSON.parse(localStorage.getItem('v15_hub')||'null');if(h&&Array.isArray(h.threads))hub=h;}catch(e){}}
+function saveHub(){localStorage.setItem('v15_hub',JSON.stringify(hub));}
+function cycleSeason(){hub.season=(hub.season||1)%3+1;saveHub();renderHeader();}
+function renderThreads(){
+  const dayName=new Date().toLocaleDateString('en-US',{weekday:'long'});
+  const r=(hub.rhythm||[])[new Date().getDay()];
+  document.getElementById('thToday').textContent=r?`${dayName} · ${r}`:dayName;
+  const list=document.getElementById('thList');
+  const led=document.getElementById('threadsLedger');
+  if(!hub.threads.length){
+    list.innerHTML='<div class="th-empty">No threads on this device yet. Use Import JSON below with your threads file.</div>';
+    if(led)led.textContent='none yet';return;
+  }
+  const live=hub.threads.filter(t=>!t.parked);
+  if(led)led.textContent=live.map(t=>t.name).join(' · ');
+  list.innerHTML=hub.threads.map((t,i)=>`<div class="th-row${t.parked?' parked':''}">
+    <div class="th-name">${escH(t.name)}${t.share?`<b>${escH(t.share)}</b>`:''}</div>
+    <div class="th-next" contenteditable="true" onblur="editNext(${i},this)">${escH(t.next||'')}</div>
+    <div class="th-last">${t.last?`last: ${escH(t.last)} · ${escH(t.lastDate||'')}`:''}</div>
+    ${t.parked?'':`<button class="th-done" onclick="doneNext(${i})">DONE ✓</button>`}
+  </div>`).join('');
+}
+function editNext(i,el){const v=el.textContent.trim();if(hub.threads[i].next!==v){hub.threads[i].next=v;saveHub();}}
+function doneNext(i){
+  const t=hub.threads[i];if(!t.next)return;
+  t.last=t.next;t.lastDate=todayStr();t.next='';saveHub();renderThreads();
+  const el=document.querySelectorAll('.th-next')[i];if(el)el.focus();
+}
+
 // ── RENDERS ───────────────────────────────────────────
 function renderHeader(){
   const wk=currWk(),calcPh=getPhase(wk),ph=getCurrentPhase();
   const pill=document.getElementById('hdrPhase');
-  const manual=phaseOverride&&phaseOverride!==calcPh.num;
-  pill.innerHTML=`PHASE ${ph.num} · ${ph.label.toUpperCase()}${manual?' <span style="opacity:.55;font-size:9px">(manual)</span>':''}`;
-  pill.style.borderColor=ph.color+'80';
-  pill.style.color=ph.color;
+  pill.textContent=`SEASON ${hub.season||1}`;
   document.getElementById('hdrDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'}).toUpperCase();
   if(new Date().getDay()===1)document.getElementById('monBanner').style.display='flex';
 }
 
 function renderNorthStar(){
   const ph=getCurrentPhase();
-  document.getElementById('northStarText').innerHTML=startStr
-    ?ph.northStar
-    :'Set your start date to see the current phase directive.';
+  document.getElementById('northStarText').innerHTML=V2_NORTH_STAR;
 }
 
 function renderStreak(){
@@ -1969,7 +2026,7 @@ function renderSessions(){
       <span class="sl-cat cc-${cat}">${lbl}</span>
       <div class="sl-main">
         <div class="sl-note" title="Click to expand" onclick="this.closest('.sl-row').classList.toggle('exp')">${escH(s.note||'—')}</div>
-        <div class="sl-meta">${dl} · WK ${s.week} · ${s.minutes} MIN</div>
+        <div class="sl-meta">${dl} · ${s.minutes} MIN</div>
         ${tags?`<div class="sl-tags">${tags}</div>`:''}
       </div>
       <span class="sl-del" onclick="delSesh(${s.id})" title="Remove">✕</span>
@@ -2077,6 +2134,7 @@ function exportData(){
     drill_engine_last_log:localStorage.getItem('drill_engine_last_log')||'null',
     de3:localStorage.getItem('de3')||'null',
     de_model:localStorage.getItem('de_model')||'',
+    v15_hub:localStorage.getItem('v15_hub')||'null',
   };
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
@@ -2092,6 +2150,13 @@ function importData(evt){
   reader.onload=e=>{
     try{
       const d=JSON.parse(e.target.result);
+      // Threads-only file: load the v2 hub on this device without touching anything else.
+      if(!d.v9d_sessions&&d.v15_hub){
+        const h=typeof d.v15_hub==='string'?JSON.parse(d.v15_hub):d.v15_hub;
+        if(!h||!Array.isArray(h.threads))throw new Error('Not a valid threads file');
+        if(hub.threads.length&&!confirm('Replace the threads on this device?'))return;
+        localStorage.setItem('v15_hub',JSON.stringify(h));loadHub();renderAll();showBkMsg('✓ THREADS LOADED');return;
+      }
       if(!d.v9d_sessions)throw new Error('Not a valid backup file');
       if(!confirm(`Import backup from ${d.exported?d.exported.slice(0,10):'unknown date'}?\n\nThis will replace all current data.`))return;
       if(d.v9d_sessions)localStorage.setItem('v9d_sessions',d.v9d_sessions);
@@ -2103,7 +2168,8 @@ function importData(evt){
       if(d.drill_engine_last_log&&d.drill_engine_last_log!=='null')localStorage.setItem('drill_engine_last_log',d.drill_engine_last_log);
       if(d.de3&&d.de3!=='null')localStorage.setItem('de3',d.de3);
       if(d.de_model)localStorage.setItem('de_model',d.de_model);
-      load();renderAll();
+      if(d.v15_hub&&d.v15_hub!=='null')localStorage.setItem('v15_hub',d.v15_hub);
+      load();loadHub();renderAll();
       showBkMsg('✓ IMPORTED');
     }catch(err){alert('Import failed: '+err.message);}
     evt.target.value='';
@@ -2316,7 +2382,7 @@ function toggleSec(id){
   localStorage.setItem('v13_sec_'+id, el.classList.contains('open')?'1':'0');
 }
 function restoreSecState(){
-  ['secPython','secWeek','secSessions','secMission','secLog','secPhases'].forEach(id=>{
+  ['secThreads','secPython','secWeek','secSessions','secMission','secLog','secPhases'].forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
     const saved = localStorage.getItem('v13_sec_'+id);
@@ -2327,6 +2393,7 @@ function restoreSecState(){
 
 // ── MAIN ──────────────────────────────────────────────
 function renderAll(){
+  renderThreads();
   renderHeader();renderNorthStar();renderStreak();
   renderMission();renderPyModules();renderCCP();
   renderCodedBadge();renderTargets();renderPhaseBrief();
@@ -2334,7 +2401,7 @@ function renderAll(){
   renderDebrief();renderLedgers();renderStopThink();renderBackupWarn();
 }
 
-load();
+load();loadHub();
 // Restore phase brief open state
 if(localStorage.getItem('v11_phaseOpen')==='1'){
   document.getElementById('phaseBrief').classList.add('open');
