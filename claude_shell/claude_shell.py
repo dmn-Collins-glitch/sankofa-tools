@@ -23,7 +23,7 @@ from dotenv import load_dotenv  # pip install python-dotenv
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 SESSION_LOG = "session_log.txt"
-MODEL = "claude-sonnet-4-6"
+MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5") 
 
 
 def get_client():
