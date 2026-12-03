@@ -1422,7 +1422,7 @@ const BK=(function(){
   const blank=()=>({solved:{},att:{},draft:{},tag:{},rev:{},sd:{},seed:0,cur:0,tok:{i:0,o:0}});
   let st;try{st=Object.assign(blank(),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){st=blank()}
   let cur=Math.min(st.cur||0,ALL.length-1),hi=0,rev=false,pyP;
-  const save=()=>{st.cur=cur;try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+  const save=()=>{st.cur=cur;st.list=ALL.map(x=>[x.id,x.t]);try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}; // list feeds the hub's Claude Shell panel
   const found=j=>st.solved[ALL[j].id]!=null?st.solved[ALL[j].id]:(j<st.seed?ALL[j].r:null);
   const unlocked=i=>{for(let j=0;j<i;j++)if(found(j)==null)return false;return true};
   const nSolved=()=>ALL.filter(d=>st.solved[d.id]!=null).length;
@@ -1523,6 +1523,7 @@ const BK=(function(){
     document.getElementById('modPill').textContent='Claude Shell · '+nSolved()+'/'+ALL.length;
     let t=cur;if(!unlocked(t))t=ALL.findIndex(d=>found(d.idx)==null&&unlocked(d.idx));show(t<0?0:t);
   }
+  save(); // keep the drill list current for the hub on every load
   return {open,show,run,hint,ask,review,exportS,importS,reset,seed,week,next};
 })();
 function setModel(v){try{localStorage.setItem('de_model',v)}catch(e){}}

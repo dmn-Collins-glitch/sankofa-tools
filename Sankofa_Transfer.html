@@ -18,7 +18,7 @@ input[type=file]{display:none}
 <body><main>
 <p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8F7BB8">ANKO · one-time move</p>
 <h1>Move your data</h1>
-<p>Moves your Dashboard and Drill Engine progress from one address to another, such as from <b>localhost</b> to the installed app. Only ANKO data moves. Your API key never goes into the file, and nothing from other apps on the same address (like Field Ops) is touched.</p>
+<p>Moves your hub threads, sessions and Drill Engine progress from one address to another, such as from <b>localhost</b> to the installed app. Only ANKO data moves. Your API key never goes into the file, and nothing from other apps on the same address (like Field Ops) is touched.</p>
 
 <div class="card"><h2>1. On the old address: save</h2>
 <p id="found">Checking…</p>
@@ -36,7 +36,7 @@ input[type=file]{display:none}
 </main>
 <script>
 'use strict';
-const OK=k=>k!=='de_api_key'&&(/^v(9d|10|11|13|14)_/.test(k)||k==='de3'||k==='de_model'||k.startsWith('drill_engine_'));
+const OK=k=>k!=='de_api_key'&&(/^v(9d|10|11|13|14|15)_/.test(k)||k==='de3'||k==='de_cs'||k==='de_model'||k.startsWith('drill_engine_'));
 const mine=()=>Object.keys(localStorage).filter(OK).sort();
 const $=id=>document.getElementById(id);
 function refresh(){const k=mine();$('found').textContent=k.length?k.length+' ANKO items found on '+location.host+'.':'No ANKO data on '+location.host+' yet.';}

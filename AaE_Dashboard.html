@@ -966,18 +966,18 @@ button,input,select,textarea{border-radius:0}
   <!-- Streak Hero -->
   <div class="streak-hero fade-up fade-up-2">
     <div class="s-left">
-      <div class="s-num" id="streakNum">0</div>
-      <div class="s-label">DAY STREAK</div>
+      <div class="s-num" id="streakNum" title="Drills from your own code that passed every check. Self-marking doesn't count.">0</div>
+      <div class="s-label">I CAN NOW</div>
       <div class="s-badges">
-        <div class="s-badge" id="codeStreakBadge"><div class="s-dot s-dot-green"></div><span>0-day coding streak</span></div>
-        <div class="s-badge warn" id="codedTodayBadge"><div class="s-dot s-dot-amber"></div><span>not coded today</span></div>
+        <div class="s-badge" id="codeStreakBadge"><div class="s-dot s-dot-green"></div><span>no sessions yet</span></div>
+        <div class="s-badge" id="codedTodayBadge"><div class="s-dot s-dot-amber"></div><span>no touch yet today</span></div>
       </div>
     </div>
     <div class="s-right">
       <div class="s-stat"><span class="n" id="statSesh">0</span><span class="l">SESSIONS</span></div>
       <div class="s-stat"><span class="n" id="statHrs">0h</span><span class="l">LOGGED</span></div>
       <div class="s-stat"><span class="n" id="statWk">0</span><span class="l">THIS WK</span></div>
-      <div class="s-stat"><span class="n" id="statMods">0</span><span class="l">DRILLS</span></div>
+      <div class="s-stat"><span class="n" id="statMods">0</span><span class="l">TO REVIEW</span></div>
     </div>
   </div>
 
@@ -1043,11 +1043,11 @@ button,input,select,textarea{border-radius:0}
     <div class="panel collapse-panel open" id="secPython">
       <div class="panel-head collapse-head" onclick="toggleSec('secPython')">
         <div class="hdr-grp-l">
-          <span class="panel-title">CS50P Drill Bank</span>
+          <span class="panel-title">Claude Shell Drills</span>
           <span class="collapse-ledger" id="pyLedger">—</span>
         </div>
         <div class="hdr-grp-r">
-          <span class="panel-meta" id="pyMeta">0 / 50 drills</span>
+          <span class="panel-meta" id="pyMeta">—</span>
           <svg class="collapse-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6 C29 6 34 13 34 20 C34 27.5 28 33 20.5 33 C15.5 33 12 30.5 10.5 27.5" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M10.5 27.5 L10.5 20.5 M10.5 27.5 L17 27" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20" cy="6" r="3.8" fill="currentColor"/></svg>
         </div>
       </div>
@@ -1292,7 +1292,7 @@ button,input,select,textarea{border-radius:0}
   </div>
 
   <div class="footer-meta">
-    v12 · ANKO v2 &nbsp;·&nbsp; SNKF Intelligence Protocol updated &nbsp;·&nbsp;
+    v12.1 · ANKO v2 &nbsp;·&nbsp; SNKF Intelligence Protocol updated &nbsp;·&nbsp;
     <span style="opacity:.6">Plan + Protocol links require AaE_Plan.html in the same folder</span> &nbsp;·&nbsp;
     <span class="rl" onclick="resetStart()">reset start date</span>
   </div>
@@ -1849,26 +1849,34 @@ function renderNorthStar(){
   document.getElementById('northStarText').innerHTML=V2_NORTH_STAR;
 }
 
+// "I can now": drills from his own code (Drill Engine, de_cs) that passed every check. Never self-marked.
+function canNow(){
+  let st=null;try{st=JSON.parse(localStorage.getItem('de_cs')||'null');}catch(e){}
+  const solved=st&&st.solved?Object.keys(st.solved).length:0;
+  const tags=st&&st.tag?st.tag:{};
+  const weak=Object.keys(tags).filter(t=>tags[t].f>=2&&tags[t].f>tags[t].p).length;
+  return {solved,weak};
+}
 function renderStreak(){
-  const streak=calcStreak();
-  const codeStreak=calcStreak(isCodeSesh);
-  const ct=codedToday();
-  const doneMods=bankProgress().done;
-  document.getElementById('streakNum').textContent=streak;
+  const cn=canNow();
+  document.getElementById('streakNum').textContent=cn.solved;
 
+  const last=sessions.length?sessions.map(s=>s.date).sort().pop():null;
+  const ago=last?Math.round((parseLD(todayStr())-parseLD(last))/864e5):null;
   const csb=document.getElementById('codeStreakBadge');
-  csb.querySelector('span').textContent=codeStreak+'-day coding streak';
-  csb.className='s-badge'+(codeStreak>0?' active':'');
+  csb.querySelector('span').textContent=last===null?'no sessions yet':ago===0?'last session today':ago===1?'last session yesterday':`last session ${ago} days ago`;
+  csb.className='s-badge'+(ago===0?' active':'');
 
+  const touched=sessions.some(s=>s.date===todayStr());
   const ctb=document.getElementById('codedTodayBadge');
-  ctb.querySelector('span').textContent=ct?'✓ coded today':'not coded today';
-  ctb.className='s-badge'+(ct?' active':' warn');
+  ctb.querySelector('span').textContent=touched?'✓ Anko touched today':'no touch yet today';
+  ctb.className='s-badge'+(touched?' active':'');
 
   document.getElementById('statSesh').textContent=sessions.length;
   const mins=sessions.reduce((a,s)=>a+(s.minutes||0),0);
   document.getElementById('statHrs').textContent=(mins/60).toFixed(1)+'h';
   document.getElementById('statWk').textContent=sessions.filter(s=>wkOf(s.date)===currWk()).length;
-  document.getElementById('statMods').textContent=doneMods;
+  document.getElementById('statMods').textContent=cn.weak;
 }
 
 function renderMission(){
@@ -1923,26 +1931,30 @@ function bankProgress(){
   return {weeks,done,tot,nextWk,weeksDone:weeks.filter(x=>x.k===x.n).length};
 }
 function renderPyModules(){
-  const bp=bankProgress();
-  const pct=bp.tot?Math.round(bp.done/bp.tot*100):0;
+  // Claude Shell drills from the Drill Engine (de_cs). CS50P (de3) is retired and kept only as an archive.
+  let st=null;try{st=JSON.parse(localStorage.getItem('de_cs')||'null');}catch(e){}
+  const solved=st&&st.solved?st.solved:{}, list=st&&st.list?st.list:[];
+  const done=Object.keys(solved).length, tot=list.length;
+  const pct=tot?Math.round(done/tot*100):0;
   document.getElementById('pyRingFill').style.strokeDashoffset=100-pct;
   document.getElementById('pyRingLabel').textContent=pct+'%';
-  document.getElementById('pyPct').textContent=pct+'%';
-  document.getElementById('pyMeta').textContent=bp.done+' / '+bp.tot+' drills';
-  const nx=bp.nextWk;
+  document.getElementById('pyPct').textContent=tot?`${done} / ${tot}`:`${done} solved`;
+  document.getElementById('pyMeta').textContent=tot?`${done} / ${tot} drills`:'open the Drill Engine once';
+  const nx=list.find(([id])=>solved[id]==null);
+  const tags=st&&st.tag?st.tag:{};
+  const weak=Object.keys(tags).filter(t=>tags[t].f>=2&&tags[t].f>tags[t].p);
   const led=document.getElementById('pyLedger');
-  if(led)led.textContent=nx?`${nx.w.toUpperCase()} · ${nx.name} — ${nx.k}/${nx.n}`:'All weeks complete';
+  if(led)led.textContent=nx?`next: ${nx[1]}`:(tot?'all solved · review weak spots':'—');
   let deState=null;try{deState=JSON.parse(localStorage.getItem('drill_engine_state')||'null');}catch(e){}
   const last=deState&&deState.lastActivity?(deState.lastActivity===todayStr()?'today':parseLD(deState.lastActivity).toLocaleDateString('en-US',{month:'short',day:'numeric'})):null;
-  document.getElementById('pySubtext').textContent=(nx?`${nx.w.toUpperCase()} active — ${nx.name}`:'All weeks complete')+(last?` · last drilled ${last}`:'');
-  document.getElementById('pyModules').innerHTML=bp.weeks.map(w=>{
-    const done=w.k===w.n,active=nx&&w.w===nx.w;
-    return `<div class="py-mod${done?' done':active?' active':''}" onclick="openDrillEngine()">
-      <div class="py-mod-dot">${done?'✓':w.w.toUpperCase().slice(1)}</div>
-      <div class="py-mod-name">${w.w.toUpperCase()} · ${w.name}</div>
-      <span class="py-mod-sub">${w.k}/${w.n}</span>
+  document.getElementById('pySubtext').textContent=(weak.length?`weak: ${weak.join(', ')}`:'no weak concepts flagged')+(last?` · last drilled ${last}`:'');
+  document.getElementById('pyModules').innerHTML=tot?list.map(([id,t],k)=>{
+    const ok=solved[id]!=null,active=nx&&nx[0]===id;
+    return `<div class="py-mod${ok?' done':active?' active':''}" onclick="openDrillEngine()">
+      <div class="py-mod-dot">${ok?'✓':k+1}</div>
+      <div class="py-mod-name">${escH(t)}</div>
     </div>`;
-  }).join('');
+  }).join(''):'<div class="py-mod" onclick="openDrillEngine()"><div class="py-mod-name">Open the Drill Engine once and the Claude Shell drills show up here.</div></div>';
 }
 
 
@@ -2133,6 +2145,7 @@ function exportData(){
     drill_engine_state:localStorage.getItem('drill_engine_state')||'null',
     drill_engine_last_log:localStorage.getItem('drill_engine_last_log')||'null',
     de3:localStorage.getItem('de3')||'null',
+    de_cs:localStorage.getItem('de_cs')||'null',
     de_model:localStorage.getItem('de_model')||'',
     v15_hub:localStorage.getItem('v15_hub')||'null',
   };
@@ -2167,6 +2180,7 @@ function importData(evt){
       if(d.drill_engine_state&&d.drill_engine_state!=='null')localStorage.setItem('drill_engine_state',d.drill_engine_state);
       if(d.drill_engine_last_log&&d.drill_engine_last_log!=='null')localStorage.setItem('drill_engine_last_log',d.drill_engine_last_log);
       if(d.de3&&d.de3!=='null')localStorage.setItem('de3',d.de3);
+      if(d.de_cs&&d.de_cs!=='null')localStorage.setItem('de_cs',d.de_cs);
       if(d.de_model)localStorage.setItem('de_model',d.de_model);
       if(d.v15_hub&&d.v15_hub!=='null')localStorage.setItem('v15_hub',d.v15_hub);
       load();loadHub();renderAll();
