@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 session_history_*.json
 *.bak
+.venv/
+Claude outputs/
