@@ -67,7 +67,7 @@ class ClaudeShell:
             self.history.pop()
             return None, str(e)
 
-        response_text = response.content[0].text
+        response_text = "".join(b.text for b in response.content if b.type == "text")
         self.history.append({"role": "assistant", "content": response_text})
         return response_text, None
 
