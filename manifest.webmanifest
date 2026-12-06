@@ -1,8 +1,8 @@
 {
   "name": "ANKO",
   "short_name": "ANKO",
-  "description": "Applied AI Accelerator: dashboard, drills and plan.",
-  "start_url": "./AaE_Dashboard.html",
+  "description": "ANKO: the hub, drills and the v1 dashboard.",
+  "start_url": "./ANKO_Hub.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0E0B14",

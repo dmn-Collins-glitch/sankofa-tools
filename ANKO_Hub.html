@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ANKO Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1c1a12"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ANKO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{const t=localStorage.getItem('v11_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+/* ANKO Hub (v2). Its own page: the v1 Dashboard stays separate. Same storage keys, same site, so no transfer needed.
+   Reads v15_hub (threads, season, rhythm), de_cs ("I can now"), v9d_sessions (touched days). Writes only v15_hub and v11_theme. */
+:root{--fd:'Outfit',sans-serif;--fb:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 var(--fb);overflow-x:clip}
+/* ── v2 PATH VIEW (default hub view): Nkyinkyim trail, one step, side trails, stones ── */
+.pv{--p-bg:#1c1a12;--p-ink:#f3e6c6;--p-mute:#cbb88f;--p-card:#26231a;--p-line:#3a3524;--p-gold:#e2a93b;background:var(--p-bg);color:var(--p-ink);border-radius:16px;padding:clamp(18px,3vw,36px);margin-bottom:1rem}
+[data-theme="light"] .pv{--p-bg:#efd9a6;--p-ink:#2b1d0e;--p-mute:#5e4524;--p-card:#f8ebc9;--p-line:#cdb27a}
+.pv h2{font-family:'Outfit',var(--fb);font-weight:800;font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin:0;text-wrap:balance;color:var(--p-ink)}
+.pv-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:center}
+.pv-lede{color:var(--p-mute);margin:12px 0 8px;max-width:46ch;font-size:16px;line-height:1.5}
+.pv-word{margin:0 0 18px;font-size:15px;color:var(--p-mute)}.pv-word b{font-family:'Outfit',var(--fb);font-size:17px;color:var(--p-ink)}
+.pv-step{background:var(--p-card);border:2px solid var(--p-ink);border-radius:16px;padding:18px 20px}
+.pv-step .k{font-size:13px;color:var(--p-mute)}
+.pv-step h3{font-family:'Outfit',var(--fb);font-weight:700;font-size:clamp(22px,2.4vw,30px);line-height:1.1;margin:4px 0 12px;color:var(--p-ink)}
+.pv-btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;font:600 15px var(--fb);cursor:pointer;background:var(--p-ink);color:var(--p-bg)}
+.pv-btn.ghost{background:transparent;color:var(--p-ink);border:1px solid var(--p-ink)}
+.pv-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pv-lvl button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--p-ink);background:none;color:var(--p-ink);font:500 14px var(--fb);cursor:pointer}
+.pv-lvl button[aria-pressed="true"]{background:var(--p-gold);border-color:var(--p-gold);color:#2b1d0e}
+.pv-in{width:100%;min-height:44px;font:16px var(--fb);padding:8px 12px;border-radius:10px;border:1px solid var(--p-ink);background:transparent;color:var(--p-ink);margin-top:6px;box-sizing:border-box}
+.pv-fig{position:relative;min-height:380px}.pv-fig svg{position:absolute;inset:0;width:100%;height:100%}
+.pv-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px;align-items:start}
+.pv-card{background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;padding:18px 20px}
+.pv-card h4{font-family:'Outfit',var(--fb);font-weight:700;font-size:19px;margin:0;color:var(--p-ink)}
+.pv-card p{margin:6px 0 0;color:var(--p-mute);font-size:15px;line-height:1.5}
+.pv-cairn{display:flex;align-items:flex-end;gap:14px;margin-top:8px}.pv-cairn svg{width:72px;height:88px;color:var(--p-ink)}
+.pv-cairn b{font-family:'Outfit',var(--fb);font-size:56px;line-height:1}
+.pv-wk{display:flex;gap:6px;margin-top:20px;flex-wrap:wrap}
+.pv-wk span{flex:1 1 0;min-width:84px;padding:10px;border-radius:12px;border:1px solid var(--p-line);font-size:13px;color:var(--p-mute)}
+.pv-wk span b{display:block;font:600 16px 'Outfit',var(--fb);color:var(--p-ink)}
+.pv-wk span.now{background:var(--p-ink);border-color:transparent;color:var(--p-bg)}.pv-wk span.now b{color:var(--p-bg)}
+.pv-wk span.t::after{content:'';display:block;height:6px;border-radius:3px;margin-top:6px;background:var(--p-gold)}
+.pv-rest{text-align:center;padding:clamp(30px,6vw,70px) 10px}.pv-rest p{color:var(--p-mute);max-width:44ch;margin:12px auto 16px}
+.pv button:focus-visible,.pv input:focus-visible{outline:3px solid var(--p-gold);outline-offset:2px}
+@media(max-width:860px){.pv-hero,.pv-side{grid-template-columns:minmax(0,1fr)}.pv-fig{min-height:520px}}
+
+body.pv{border-radius:0;margin:0;padding:0;min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+.hb{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px,env(safe-area-inset-left))}
+.hb-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--p-line)}
+.hb-brand{display:flex;align-items:center;gap:10px;font:700 18px var(--fd)}
+.hb-brand svg{width:30px;height:30px;color:var(--p-gold)}
+.hb-pill{font-size:13px;color:var(--p-mute);border:1px solid var(--p-line);border-radius:14px;padding:3px 10px}
+.hb-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hb-date{font-size:14px;color:var(--p-mute)}
+.hb-icon{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--p-line);background:none;color:var(--p-ink);cursor:pointer;font-size:18px}
+#pathView{padding:clamp(18px,3vw,36px) 0;margin:0;background:none;border-radius:0}
+.hb-sec{border-top:1px solid var(--p-line);padding:24px 0}
+.hb-sec h4{font:700 20px var(--fd);margin:0 0 4px}
+.hb-sec .sub{color:var(--p-mute);font-size:14px;margin:0 0 14px}
+.th{display:grid;grid-template-columns:190px minmax(0,1fr);gap:6px 16px;align-items:start;padding:12px 0;border-bottom:1px solid var(--p-line)}
+.th .n{font-weight:600}.th .n small{display:block;font-weight:400;color:var(--p-mute);font-size:13px}
+.th .x{min-height:44px;padding:10px 12px;border:1px solid var(--p-line);border-radius:10px;outline:none}
+.th .x:focus{border-color:var(--p-gold)}
+.th .l{grid-column:2;font-size:13px;color:var(--p-mute)}
+.th.parked{opacity:.55}
+.hb-file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--p-ink);cursor:pointer;font-weight:600;font-size:15px}
+.hb-file input{position:absolute;width:1px;height:1px;opacity:0}
+.hb-msg{font-size:14px;color:var(--p-mute);margin-left:10px}
+.hb-foot{display:flex;flex-wrap:wrap;gap:16px;padding:22px 0 40px;border-top:1px solid var(--p-line);font-size:14px}
+.hb-foot a{color:var(--p-mute)}
+@media(max-width:600px){.th{grid-template-columns:minmax(0,1fr)}.th .l{grid-column:1}.hb-date{display:none}}
+</style>
+</head>
+<body class="pv">
+<div class="hb">
+  <header class="hb-top">
+    <div class="hb-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M44 30a14 14 0 1 0-14 14"/><path d="M70 44a14 14 0 1 0-14-14"/><path d="M56 70a14 14 0 1 0 14-14"/><path d="M30 56a14 14 0 1 0 14 14"/><rect x="42" y="42" width="16" height="16" transform="rotate(45 50 50)"/></g></svg>ANKO Hub<span class="hb-pill" id="hbSeason">Season 1 · Nkyinkyim</span></div>
+    <div class="hb-acts"><span class="hb-date" id="hbDate"></span><button class="pv-btn" onclick="openDrillEngine()">Drill Engine</button><button class="hb-icon" id="hbTheme" onclick="toggleTheme()" aria-label="Switch light or dark">&#9681;</button></div>
+  </header>
+
+  <section id="pathView" aria-label="Today on the trail"></section>
+
+  <section class="hb-sec" aria-labelledby="thH">
+    <h4 id="thH">Threads</h4>
+    <p class="sub">One next action each. Tap one to edit it. No due dates.</p>
+    <div id="thList"></div>
+  </section>
+
+  <section class="hb-sec" aria-labelledby="ldH">
+    <h4 id="ldH">This device</h4>
+    <p class="sub">Threads, season and rhythm live only on this device. Load them from your private threads file, or from a full Dashboard backup.</p>
+    <label class="hb-file">Load threads file<input type="file" accept=".json,application/json" onchange="importThreads(event)"></label><span class="hb-msg" id="hbMsg" role="status"></span>
+    <div id="hbConfirm"></div>
+  </section>
+
+  <footer class="hb-foot"><a href="AaE_Dashboard.html">v1 Dashboard: log, drills panel, backup</a><a href="Sankofa_Transfer.html">Transfer</a><a href="AaE_Plan.html">v1 Plan</a></footer>
+</div>
+<script>
+// ── shared helpers (same behaviour as the Dashboard) ──
+function escH(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function parseLD(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function openDrillEngine(){window.open('AaE_Drill_Engine.html','_blank');}
+let sessions=[];try{const s=JSON.parse(localStorage.getItem('v9d_sessions')||'[]');if(Array.isArray(s))sessions=s.filter(x=>x&&x.date);}catch(e){}
+let hub={season:1,rhythm:[],threads:[]};
+function loadHub(){try{const h=JSON.parse(localStorage.getItem('v15_hub')||'null');if(h&&Array.isArray(h.threads))hub=h;}catch(e){}}
+function saveHub(){localStorage.setItem('v15_hub',JSON.stringify(hub));}
+// "I can now": drills from his own code (Drill Engine, de_cs) that passed every check. Never self-marked.
+function canNow(){
+  let st=null;try{st=JSON.parse(localStorage.getItem('de_cs')||'null');}catch(e){}
+  const solved=st&&st.solved?Object.keys(st.solved).length:0;
+  const tags=st&&st.tag?st.tag:{};
+  const weak=Object.keys(tags).filter(t=>tags[t].f>=2&&tags[t].f>tags[t].p).length;
+  return {solved,weak};
+}
+function toggleTheme(){
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  try{localStorage.setItem('v11_theme',next);}catch(e){}
+  document.querySelector('meta[name=theme-color]').content=next==='dark'?'#1c1a12':'#efd9a6';
+  renderPath();
+}
+// ── v2 PATH VIEW ──────────────────────────────────────
+// Default hub view. Today's headline comes from the rhythm, the step from the thread the day names
+// (else the first live thread), and the trail from that thread's optional trail {done:[],ahead:[]} in v15_hub.
+// "I can now" stones come only from de_cs (never self-marked). Confidence on Done is saved as t.lastLevel and changes no count.
+const ADINKRA=[
+  ['Sankofa','go back and get it. Reach back before you plan forward.'],
+  ['Dwennimmen',"ram's horns. Humility together with strength."],
+  ['Aya','the fern. Endurance and resourcefulness.'],
+  ['Nyansapo','the wisdom knot. Wisdom, ingenuity and patience.'],
+  ['Ese Ne Tekrema','the teeth and the tongue. Friendship and interdependence.'],
+  ['Nea Onnim No Sua A, Ohu','one who does not know can know by learning.'],
+  ['Akoma','the heart. Patience and rest.']];
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let pvEditing=false,pvLevel='',pvPeek=null;
+const escA=x=>escH(x).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const pvShort=s=>{s=String(s||'');const c=s.lastIndexOf(':');s=(c>-1?s.slice(c+1):s).trim();return s.length>22?s.slice(0,21)+'…':s;};
+function pvDay(){return pvPeek==null?new Date().getDay():pvPeek;}
+function pvRhythm(d){const r=String((hub.rhythm||[])[d]||'');const i=r.indexOf(' · ');return {theme:i>-1?r.slice(0,i):r,rest:i>-1?r.slice(i+3):''};}
+function pvThreadIndex(d){
+  const live=hub.threads.map((t,i)=>[t,i]).filter(([t])=>!t.parked);
+  if(!live.length)return -1;
+  const theme=pvRhythm(d).theme.toLowerCase();
+  if(d===0){const h=live.find(([t])=>/\bhub\b/i.test(t.name));if(h)return h[1];}
+  const word=t=>String(t.name).split(/[\s+]/)[0].toLowerCase().replace(/[^a-z0-9]/g,'');
+  const hit=live.find(([t])=>word(t)&&new RegExp('\\b'+word(t)+'\\b').test(theme));
+  return hit?hit[1]:live[0][1];
+}
+function pvTouched(){ // days this week (Sun–Sat) with a logged session or a closed next action
+  const now=parseLD(todayStr()),start=new Date(now);start.setDate(now.getDate()-now.getDay());
+  const set=new Set(),add=ds=>{if(!ds)return;const d=parseLD(ds);if(d>=start&&d<=now)set.add(d.getDay());};
+  sessions.forEach(s=>add(s.date));hub.threads.forEach(t=>add(t.lastDate));return set;
+}
+function renderPath(){
+  const el=document.getElementById('pathView');if(!el)return;
+  const d=pvDay(),dayLong=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d];
+  const r=pvRhythm(d),w=ADINKRA[d],word=`<p class="pv-word"><b>${w[0]}</b> · ${w[1]}</p>`;
+  const peek=pvPeek!=null?`<button class="pv-btn ghost" onclick="pvPeek=null;renderPath()">Back to today</button>`:'';
+  if(d===6){
+    el.innerHTML=`<div class="pv-rest"><h2>Saturday is yours.</h2><p>Nothing from Anko today. The threads keep.</p>${word}<div class="pv-row" style="justify-content:center"><button class="pv-btn ghost" onclick="pvPeek=0;renderPath()">Peek at Sunday planning</button>${peek}</div></div>`;return;
+  }
+  if(!hub.threads.length){
+    el.innerHTML=`<h2>${dayLong}.</h2>${word}<p class="pv-lede">No threads on this device yet. Use Import JSON in the backup panel with your threads file, and the trail appears here.</p>`;return;
+  }
+  const ti=pvThreadIndex(d),t=hub.threads[ti];
+  const head=r.theme?`${dayLong}. ${escH(r.theme)}.`:`${dayLong}.`;
+  const lede=(r.rest?escH(r.rest)+'. ':'')+(d===0?"Read the plan, check each thread's next action, and shift the split or the season if the work says so.":'One move on one thread counts.');
+  const step=pvEditing?`<p style="margin:4px 0 6px">How well do you know it now? Only an honest answer counts.</p>
+    <div class="pv-row pv-lvl" role="group" aria-label="How well do you know it">${['Recognize','Use','Fix'].map(l=>`<button aria-pressed="${pvLevel===l}" onclick="pvLevel='${l}';renderPath()">${l}</button>`).join('')}</div>
+    <label style="display:block;margin-top:12px;font-size:14px">Write the next action before you close<input class="pv-in" id="pvNext" placeholder="${escA((t.trail&&t.trail.ahead&&t.trail.ahead[0])||'The next action')}"></label>
+    <div class="pv-row"><button class="pv-btn" onclick="pvSave(${ti})">Save next action</button><button class="pv-btn ghost" onclick="pvEditing=false;renderPath()">Not yet</button></div>`
+    :`<div class="pv-row"><button class="pv-btn" onclick="pvEditing=true;pvLevel='';renderPath()" ${t.next?'':'disabled'}>Take the step</button><button class="pv-btn ghost" onclick="openDrillEngine()">Open Drill Engine</button>${peek}</div>`;
+  const cn=canNow(),stones=Math.min(cn.solved,4);
+  const others=hub.threads.filter((x,i)=>i!==ti&&!x.parked).slice(0,2);
+  const touched=pvTouched();
+  el.innerHTML=`<div class="pv-hero"><div><h2>${head}</h2><p class="pv-lede">${lede}</p>${word}
+    <div class="pv-step"><div class="k">${escH(t.name)} · ${d===0?'planning move':'next step on the trail'}</div><h3>${escH(t.next||'Write the next action in the Threads panel')}</h3>${step}</div></div>
+    <div class="pv-fig" id="pvTrail" role="img" aria-label="Season trail: steps behind, the current step, and steps ahead"></div></div>
+  <div class="pv-side">${others.map(o=>`<div class="pv-card"><h4>Side trail · ${escH(o.name)}</h4><p>${escH(o.next||'No next action yet')}</p></div>`).join('')}
+    <div class="pv-card"><h4>Cairn · I can now</h4><div class="pv-cairn"><svg viewBox="0 0 72 88" aria-hidden="true">${Array.from({length:stones},(_,i)=>`<ellipse cx="36" cy="${78-i*20}" rx="${30-i*5}" ry="10" fill="currentColor" opacity="${.9-i*.12}"/>`).join('')}</svg><b>${cn.solved}</b></div>
+    <p>One stone per drill passed from your own code. Stones never fall off.${cn.weak?` ${cn.weak} to review.`:''}</p></div></div>
+  <div class="pv-wk">${DAYS.map((n,i)=>`<span class="${i===d?'now':''}${touched.has(i)&&pvPeek==null?' t':''}" onclick="pvPeek=${i}===new Date().getDay()?null:${i};pvEditing=false;renderPath()" style="cursor:pointer" title="Preview ${n}"><b>${n}</b>${escH(pvRhythm(i).theme)}</span>`).join('')}</div>`;
+  pvRO.disconnect();const s=document.getElementById('pvTrail');if(s){pvRO.observe(s);drawPathTrail();}
+}
+function pvSave(i){
+  const t=hub.threads[i],v=(document.getElementById('pvNext').value||'').trim();
+  if(!v){document.getElementById('pvNext').focus();return;}
+  if(t.trail){t.trail.done=t.trail.done||[];t.trail.ahead=t.trail.ahead||[];
+    if(t.next)t.trail.done.push(pvShort(t.next));
+    if(t.trail.ahead.length&&pvShort(v).toLowerCase()===pvShort(t.trail.ahead[0]).toLowerCase())t.trail.ahead.shift();}
+  t.last=t.next;t.lastDate=todayStr();if(pvLevel)t.lastLevel=pvLevel;t.next=v;
+  saveHub();pvEditing=false;renderThreads();renderPath();
+}
+const pvRO=new ResizeObserver(()=>drawPathTrail());
+function drawPathTrail(){
+  const s=document.getElementById('pvTrail');if(!s)return;
+  // The trail is the season's: the first live thread that carries one (the spine), else the first live thread.
+  const live=hub.threads.filter(x=>!x.parked),t=live.find(x=>x.trail)||live[0];if(!t)return;
+  const tr=t.trail||{},done=(tr.done||[]).slice(-4),ahead=(tr.ahead||[]).slice(0,6);
+  const labels=[...done,pvShort(t.next)||'next',...ahead],cur=done.length,N=labels.length;
+  const W=s.clientWidth,H=s.clientHeight,vert=W<700;if(!W||!H)return;
+  // Labels on one side sit two steps apart: trim each to that room so neighbours never touch.
+  const room=vert?W*.42-30:2*(W-120)/Math.max(N-1,1)-14,fit=(x,px)=>{const m=Math.max(4,Math.floor(room/px));return x.length>m?x.slice(0,m-1)+'…':x;};
+  const pts=labels.map((_,i)=>vert?[i%2?W*.62:W*.42,24+(N>1?i*(H-70)/(N-1):0)]:[N>1?60+i*(W-120)/(N-1):W/2,i%2?H*.68:H*.32]);
+  const ink='var(--p-ink)',path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const walked=pts.slice(0,cur+1).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const lab=(p,i)=>{const up=!vert&&i%2===0,x=vert?(i%2?p[0]+22:p[0]-22):p[0],y=vert?p[1]+5:(up?p[1]-22:p[1]+32),a=vert?(i%2?'start':'end'):'middle';
+    return `<text x="${x}" y="${y}" text-anchor="${a}" font-family="Inter" font-size="${i===cur?15:13}" font-weight="${i===cur?700:500}" fill="${ink}" opacity="${i>cur?.6:1}">${escH(fit(labels[i],i===cur?8.6:7.4))}</text>`;};
+  s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="${ink}" stroke-width="10" stroke-linejoin="round" opacity=".18"/>${cur?`<path d="${walked}" fill="none" stroke="${ink}" stroke-width="10" stroke-linejoin="round"/>`:''}
+  ${pts.map((p,i)=>i===cur?`<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="var(--p-gold)" stroke="${ink}" stroke-width="4"/><path d="M${p[0]-5} ${p[1]-12} L${p[0]+5} ${p[1]-7} L${p[0]-5} ${p[1]-1} L${p[0]+5} ${p[1]+5} L${p[0]-5} ${p[1]+11}" fill="none" stroke="#2b1d0e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`
+    :`<circle cx="${p[0]}" cy="${p[1]}" r="${i<cur?9:7}" fill="${i<cur?ink:'var(--p-bg)'}" stroke="${ink}" stroke-width="3"/>`).join('')}
+  ${pts.map(lab).join('')}<text x="${vert?W/2:24}" y="${H-6}" text-anchor="${vert?'middle':'start'}" font-family="Inter" font-size="12" fill="${ink}" opacity=".7">${N>1?'Behind you is closed. Ahead has no dates.':'Add a trail to this thread in your threads file to see the steps.'}</text></svg>`;
+}
+
+// ── threads list (editing) ──
+function renderThreads(){
+  const el=document.getElementById('thList');
+  if(!hub.threads.length){el.innerHTML='<p class="sub">No threads on this device yet. Load your threads file below.</p>';return;}
+  el.innerHTML=hub.threads.map((t,i)=>`<div class="th${t.parked?' parked':''}"><div class="n">${escH(t.name)}<small>${t.share?(isNaN(t.share)?escH(t.share):escH(t.share)+' of the split'):''}${t.parked?' · parked':''}</small></div>
+    <div class="x" contenteditable="true" role="textbox" aria-label="Next action for ${escA(t.name)}" onblur="editNext(${i},this)">${escH(t.next||'')}</div>
+    ${t.last?`<div class="l">Last: ${escH(t.last)} · ${escH(t.lastDate||'')}${t.lastLevel?' · '+escH(t.lastLevel):''}</div>`:''}</div>`).join('');
+}
+function editNext(i,el){const v=el.textContent.trim();if(hub.threads[i].next!==v){hub.threads[i].next=v;saveHub();renderPath();}}
+// ── load threads (threads file or full backup; only v15_hub is read) ──
+let pendingHub=null;
+function setMsg(m){document.getElementById('hbMsg').textContent=m;}
+function applyHub(h){localStorage.setItem('v15_hub',JSON.stringify(h));loadHub();pendingHub=null;document.getElementById('hbConfirm').innerHTML='';renderAll();setMsg('Threads loaded.');}
+function importThreads(evt){
+  const file=evt.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);
+      const h=typeof d.v15_hub==='string'?JSON.parse(d.v15_hub):d.v15_hub;
+      if(!h||!Array.isArray(h.threads))throw new Error('no threads in that file');
+      if(!hub.threads.length)return applyHub(h);
+      pendingHub=h;
+      document.getElementById('hbConfirm').innerHTML='<p class="sub" style="margin-top:12px">This replaces the threads on this device, including next actions you changed here.</p><div class="pv-row"><button class="pv-btn" onclick="applyHub(pendingHub)">Replace threads</button><button class="pv-btn ghost" onclick="pendingHub=null;this.closest(\'#hbConfirm\').innerHTML=\'\'">Keep mine</button></div>';
+    }catch(err){setMsg('Could not load: '+err.message+'.');}
+    evt.target.value='';
+  };
+  r.readAsText(file);
+}
+function renderAll(){
+  document.getElementById('hbSeason').textContent=`Season ${hub.season||1} · Nkyinkyim`;
+  document.getElementById('hbDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  document.querySelector('meta[name=theme-color]').content=dark?'#1c1a12':'#efd9a6';
+  renderPath();renderThreads();
+}
+loadHub();renderAll();
+// A new day while the app stays open: refresh when it comes back to the front.
+let shownDay=todayStr();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayStr()!==shownDay){shownDay=todayStr();pvPeek=null;renderAll();}});
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
