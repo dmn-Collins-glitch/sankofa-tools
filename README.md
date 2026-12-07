@@ -19,7 +19,7 @@ You'll start empty. Your data stays on your device and is never sent to this rep
 
 **Claude Shell** (`claude_shell/`) is a Python command-line wrapper around the Claude API. I'm reading it line by line, breaking it on purpose and explaining it back.
 
-**Weekly scan** (`snkf_protocol/`) is a structured weekly review of the AI ecosystem. Claude suggests what matters, and I review and decide before anything counts.
+**Sunday scan** (`snkf_protocol/`) runs once a week before planning. Claude searches a few sources, each tied to a live thread, and says whether anything changes that thread's next action. I accept or override every call before it counts.
 
 **Transfer** (`Sankofa_Transfer.html`) moves data between a local copy and the hosted app. The API key is left out on purpose.
 
