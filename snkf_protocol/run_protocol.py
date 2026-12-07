@@ -20,6 +20,7 @@ v0.2 — AI-assist layer: ClaudeShell.ask_with_search() fetches + summarizes
 v0.3 — v2: one Sunday scan tied to live threads; the output answers "does this
        change a next action?" The monthly review, minutes and the Dashboard
        log entry are gone (Sunday planning and the v2 plan do that job).
+       A blank answer or a missing signal goes to you, never to "none".
 """
 
 import sys
@@ -123,9 +124,10 @@ def parse_signal(text):
     include. Tolerant of markdown emphasis (**SIGNAL: g**) and full words
     (SIGNAL: green): takes the first character of whatever follows the
     colon. Returns (code, display_text) with the signal line stripped out
-    of display_text so it isn't shown twice.
+    of display_text so it isn't shown twice. code is None when there is no
+    usable signal line, so the caller asks you instead of guessing.
     """
-    code = "n"
+    code = None
     cleaned_lines = []
     for line in text.strip().split("\n"):
         stripped = line.strip().strip("*").strip()
@@ -197,6 +199,10 @@ def run_scan(threads_path):
         print("  Searching...")
 
         summary, citations, error = shell.ask_with_search(build_query(cp, next_action))
+        if not error and not (summary or "").strip():
+            # A blank answer is not a judgment. Send it to manual entry
+            # instead of letting it pass as "nothing new".
+            error = f"empty answer ({len(citations)} source(s) came back, but no text)"
 
         if error:
             # Degrade gracefully: manual entry for just this source.
@@ -216,11 +222,16 @@ def run_scan(threads_path):
             for c in citations[:5]:
                 print(f"    - {c['title']}: {c['url']}")
 
-        label, desc = SIGNAL_LEVELS[code]
-        print()
-        print(f"  Claude suggests: {label.upper()} ({desc})")
-        override = prompt("Enter to accept, or type r/y/g/n to override").lower()
-        final_code = override if override in SIGNAL_LEVELS else code
+        if code is None:
+            print()
+            print("  Claude gave no signal, so it's your call.")
+            final_code = ask_signal()
+        else:
+            label, desc = SIGNAL_LEVELS[code]
+            print()
+            print(f"  Claude suggests: {label.upper()} ({desc})")
+            override = prompt("Enter to accept, or type r/y/g/n to override").lower()
+            final_code = override if override in SIGNAL_LEVELS else code
 
         extra = prompt("Your note (Enter to skip)")
         note = display_text if not extra else f"{display_text}\nYour note: {extra}"
