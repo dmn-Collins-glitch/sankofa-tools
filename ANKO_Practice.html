@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ANKO Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1c1a12"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ANKO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{const t=localStorage.getItem('v11_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+/* ANKO Practice (v2). Practice is going back to code you have already built and closed, with the source shut,
+   and showing it's yours. Items come only from Damon's own code and open when their chunk is done on the hub trail.
+   Levels: recognize (predict the output), use (write it), fix (repair it). Only recognize gates; parking counts as moving on.
+   Reads v15_hub (trail), de_api_key, de_model, v11_theme. Reads and writes de_cs (shared with the frozen v1 Drill Engine;
+   fields it doesn't know are kept). No counts, scores, attempt totals or streaks are shown. */
+:root{--fd:'Outfit',sans-serif;--fb:'Inter',system-ui,sans-serif;--fm:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.55 var(--fb);overflow-x:clip;--p-bg:#1c1a12;--p-ink:#f3e6c6;--p-mute:#cbb88f;--p-card:#26231a;--p-line:#3a3524;--p-gold:#e2a93b;--p-ok:#8fc78a;--p-miss:#e48a6a;--p-code:#14130d;background:var(--p-bg);color:var(--p-ink);min-height:100vh;padding-bottom:env(safe-area-inset-bottom)}
+[data-theme="light"] body{--p-bg:#efd9a6;--p-ink:#2b1d0e;--p-mute:#5e4524;--p-card:#f8ebc9;--p-line:#cdb27a;--p-ok:#2f6b2a;--p-miss:#9a3412;--p-code:#fbf3de}
+.w{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px,env(safe-area-inset-left))}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 0 14px;border-bottom:1px solid var(--p-line)}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px var(--fd)}.brand svg{width:30px;height:30px;color:var(--p-gold)}
+.acts{display:flex;gap:8px;align-items:center}
+a.btn,button{font:600 15px var(--fb);min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;border:1px solid var(--p-ink);background:transparent;color:var(--p-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.pri{background:var(--p-ink);color:var(--p-bg);border-color:var(--p-ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--p-gold);outline-offset:2px}
+.icon{min-width:44px;padding:0;justify-content:center;border-color:var(--p-line);font-size:18px}
+h1{font:800 clamp(32px,4.2vw,48px)/1.05 var(--fd);margin:28px 0 8px}
+.lede{color:var(--p-mute);max-width:60ch;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+.card{background:var(--p-card);border:2px solid var(--p-ink);border-radius:16px;padding:20px}
+.k{font-size:13px;color:var(--p-mute)}.k b{color:var(--p-gold);font-weight:600}
+.card h2{font:700 clamp(22px,2.4vw,28px)/1.15 var(--fd);margin:4px 0 8px}
+.card p.q{margin:0 0 12px}
+pre.code{background:var(--p-code);border:1px solid var(--p-line);border-radius:10px;padding:12px 14px;margin:0 0 12px;font:14px/1.5 var(--fm);overflow-x:auto;white-space:pre}
+textarea{width:100%;min-height:90px;background:var(--p-code);color:var(--p-ink);border:1px solid var(--p-line);border-radius:10px;padding:10px 12px;font:15px/1.5 var(--fm);resize:vertical;tab-size:4}
+textarea.ed{min-height:220px}
+.conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.conf span{font-size:14px;color:var(--p-mute);margin-right:4px}
+.conf button{font-weight:500;font-size:14px;padding:0 14px}
+.conf button[aria-pressed="true"]{background:var(--p-gold);border-color:var(--p-gold);color:#2b1d0e}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.out{display:none;margin-top:12px;border-radius:10px;padding:10px 12px;font:14px/1.5 var(--fm);white-space:pre-wrap;border:1px solid var(--p-line)}
+.out.show{display:block}.out.ok{border-color:var(--p-ok)}.out.bad{border-color:var(--p-miss)}
+.out.ai{font-family:var(--fb);font-size:15px}
+.note{font-size:14px;color:var(--p-mute);margin:12px 0 0}
+.side h3{font:700 19px var(--fd);margin:0 0 6px}
+.side section{border-top:1px solid var(--p-line);padding:16px 0}
+.side section:first-child{border-top:0;padding-top:0}
+.side p{margin:0;color:var(--p-mute);font-size:15px}
+.ch{margin:0 0 14px}.ch .n{font-weight:600;font-size:15px}.ch .s{font-size:13px;color:var(--p-mute)}
+.its{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.it{min-height:44px;padding:0 12px;font-size:13px;font-weight:500;border-color:var(--p-line);border-radius:22px}
+.it.on{border-color:var(--p-gold);box-shadow:0 0 0 1px var(--p-gold)}
+.it.got::before{content:'';width:10px;height:7px;border-radius:50%;background:var(--p-ink);display:inline-block}
+.it.lock{opacity:.4;cursor:default}
+.it.park{border-style:dashed}
+.stones{list-style:none;padding:0;margin:8px 0 0}
+.stones li{display:flex;gap:10px;align-items:baseline;padding:4px 0;font-size:15px}
+.stones li::before{content:'';flex:none;width:14px;height:9px;border-radius:50%;background:var(--p-ink);transform:translateY(-1px)}
+.stones li small{color:var(--p-mute);font-size:13px}
+.stones.late li::before{background:var(--p-gold)}
+.stones.back li::before{background:none;border:1.5px solid var(--p-ink)}
+.foot{display:flex;flex-wrap:wrap;gap:16px;padding:22px 0 40px;margin-top:28px;border-top:1px solid var(--p-line);font-size:14px}
+.foot a{color:var(--p-mute)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="top">
+    <div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M44 30a14 14 0 1 0-14 14"/><path d="M70 44a14 14 0 1 0-14-14"/><path d="M56 70a14 14 0 1 0 14-14"/><path d="M30 56a14 14 0 1 0 14 14"/><rect x="42" y="42" width="16" height="16" transform="rotate(45 50 50)"/></g></svg>ANKO Practice</div>
+    <div class="acts"><a class="btn" href="ANKO_Hub.html">&#8592; Hub</a><button class="icon" onclick="toggleTheme()" aria-label="Switch light or dark">&#9681;</button></div>
+  </header>
+  <h1>Go back and get it.</h1>
+  <p class="lede">Practice is the trip back to code you've already built and closed. Keep the source shut and show it's yours. A chunk opens here once it's done on your hub trail.</p>
+  <div class="grid">
+    <main id="cur" aria-live="polite"></main>
+    <aside class="side">
+      <section><h3>Where you are</h3><div id="chunks"></div><p id="nextChunk"></p></section>
+      <section><h3>I can now</h3><p id="noStones">Stones appear here as you pass items. They never fall off.</p><ul class="stones" id="stones"></ul></section>
+      <section id="lateSec" hidden><h3>Late clicks</h3><p>These took a while, and you got them anyway.</p><ul class="stones late" id="late"></ul></section>
+      <section id="backSec" hidden><h3>Come back to</h3><p>Missed ones, and ones you were sure of and missed. Reach back picks these first.</p><ul class="stones back" id="back"></ul></section>
+      <section id="parkSec" hidden><h3>Parked</h3><p>No rush. A parked item still counts as covered, so the rest of its chunk stays open.</p><ul class="stones back" id="parked"></ul></section>
+    </aside>
+  </div>
+  <footer class="foot"><a href="ANKO_Hub.html">Hub</a><a href="AaE_Drill_Engine.html">v1 Drill Engine (frozen)</a></footer>
+</div>
+<script>
+const BANK={"chunks": [{"c": 2, "name": "Chunk 2 · imports and MODEL (15–26)", "al": ["chunk 2", "15–26", "15-26", "lines 15"]}, {"c": 3, "name": "Chunk 3 · get_client() (29–34)", "al": ["chunk 3", "get_client"]}, {"c": 4, "name": "Chunk 4 · __init__ (37–42)", "al": ["chunk 4", "__init__"]}, {"c": 5, "name": "Chunk 5 · ask() (46–72)", "al": ["chunk 5", "ask()", "46–72", "46-72", "1–72", "1-72"]}, {"c": 6, "name": "Chunk 6 · ask_with_search() (74–)", "al": ["chunk 6", "ask_with_search"]}], "items": [{"id": "cs.r.dotenv-names", "c": 2, "lv": "recognize", "t": "Three names, three jobs", "p": "Line 21 is from dotenv import load_dotenv, and it reads a file. Answer in three words, in this order: the module, the function, the file.", "tags": ["dotenv", "imports"], "log": "your Dec 7 log", "a": ["dotenv load_dotenv .env"]}, {"id": "cs.r.getenv-fallback", "c": 2, "lv": "recognize", "t": "The fallback model", "p": "Line 26 of your file. What does this print?", "tags": ["os.getenv", "default value"], "log": "your Dec 7 log", "code": "import os\nos.environ.pop(\"CLAUDE_MODEL\", None)\nMODEL = os.getenv(\"CLAUDE_MODEL\", \"claude-haiku-5-5\")\nprint(MODEL)"}, {"id": "cs.r.getenv-empty", "c": 2, "lv": "recognize", "t": "Set, but empty", "p": "The same line 26, but CLAUDE_MODEL is in .env with nothing after the =. What does this print?", "tags": ["os.getenv", "default value"], "log": "your Dec 7 log", "code": "import os\nos.environ[\"CLAUDE_MODEL\"] = \"\"\nMODEL = os.getenv(\"CLAUDE_MODEL\", \"claude-haiku-5-5\")\nprint(repr(MODEL))\nos.environ.pop(\"CLAUDE_MODEL\")"}, {"id": "cs.r.env-path", "c": 2, "lv": "recognize", "t": "Where .env is looked for", "p": "Line 23 builds a path from the file's own location. What does this print?", "tags": ["os.path", "__file__"], "code": "import os\npath = \"/Users/you/sankofa-tools/claude_shell/claude_shell.py\"\nprint(os.path.join(os.path.dirname(path), \".env\"))"}, {"id": "cs.1", "c": 2, "lv": "use", "t": "Find the .env next to the file", "p": "Line 23 finds the .env file sitting in the same folder as the script. Write env_path(file_path) that returns that path. env_path(\"/Users/me/shell/claude_shell.py\") gives \"/Users/me/shell/.env\".", "s": "import os\n\ndef env_path(file_path):\n    pass\n", "x": "assert env_path(\"/Users/me/shell/claude_shell.py\")==\"/Users/me/shell/.env\"\nassert env_path(\"/a/b.py\")==\"/a/.env\"", "r": "import os\n\ndef env_path(file_path):\n    folder = os.path.dirname(os.path.abspath(file_path))\n    return os.path.join(folder, \".env\")\n", "h": ["os.path.dirname gives the folder a file is in.", "os.path.join(folder, \".env\")"], "tags": ["os.path", "__file__"]}, {"id": "cs.2", "c": 2, "lv": "use", "t": "A setting with a fallback", "p": "Line 26 reads the model name from the environment, and uses Haiku if it isn't set. Write get_model() that returns the CLAUDE_MODEL setting, or \"claude-haiku-5-5\" when there isn't one.", "s": "import os\n\ndef get_model():\n    pass\n", "x": "import os\nos.environ.pop(\"CLAUDE_MODEL\",None)\nassert get_model()==\"claude-haiku-5-5\"\nos.environ[\"CLAUDE_MODEL\"]=\"claude-sonnet-5-5\"\nassert get_model()==\"claude-sonnet-5-5\"\nos.environ.pop(\"CLAUDE_MODEL\")", "r": "import os\n\ndef get_model():\n    return os.getenv(\"CLAUDE_MODEL\", \"claude-haiku-5-5\")\n", "h": ["os.getenv takes a second argument: the fallback.", "os.getenv(\"CLAUDE_MODEL\", \"claude-haiku-5-5\")"], "tags": ["os.getenv", "default value"]}, {"id": "cs.r.client-object", "c": 3, "lv": "recognize", "t": "What get_client() hands back", "p": "Anthropic here is a stand-in for the real class. What does this print?", "tags": ["return value", "objects"], "log": "your Dec 7 log", "code": "class Anthropic:\n    def __init__(self, api_key):\n        self.api_key = api_key\n\ndef get_client():\n    api_key = \"sk-test\"\n    return Anthropic(api_key=api_key)\n\nclient = get_client()\nprint(type(client).__name__, client.api_key)"}, {"id": "cs.r.no-key", "c": 3, "lv": "recognize", "t": "No key, no client", "p": "get_client() with no key in the environment. What does this print?", "tags": ["raise ValueError", "try/except"], "code": "import os\nos.environ.pop(\"ANTHROPIC_API_KEY\", None)\n\ndef get_client():\n    api_key = os.getenv(\"ANTHROPIC_API_KEY\")\n    if not api_key:\n        raise ValueError(\"ANTHROPIC_API_KEY not found. Check your .env file.\")\n    return \"client\"\n\ntry:\n    get_client()\n    print(\"started\")\nexcept ValueError as e:\n    print(e)"}, {"id": "cs.3", "c": 3, "lv": "use", "t": "No key, no start", "p": "get_client() refuses to go on without an API key. Write get_api_key() that returns the ANTHROPIC_API_KEY setting. If it's missing or empty, raise ValueError with the message \"ANTHROPIC_API_KEY not found. Check your .env file.\"", "s": "import os\n\ndef get_api_key():\n    pass\n", "x": "import os\nos.environ[\"ANTHROPIC_API_KEY\"]=\"sk-test\"\nassert get_api_key()==\"sk-test\"\nfor v in (None,\"\"):\n    if v is None: os.environ.pop(\"ANTHROPIC_API_KEY\",None)\n    else: os.environ[\"ANTHROPIC_API_KEY\"]=v\n    try:\n        get_api_key(); assert False,\"should raise when the key is missing\"\n    except ValueError as e:\n        assert \"not found\" in str(e)\nos.environ.pop(\"ANTHROPIC_API_KEY\",None)", "r": "import os\n\ndef get_api_key():\n    api_key = os.getenv(\"ANTHROPIC_API_KEY\")\n    if not api_key:\n        raise ValueError(\"ANTHROPIC_API_KEY not found. Check your .env file.\")\n    return api_key\n", "h": ["if not api_key catches both None and an empty string.", "raise ValueError(\"...\") stops the function."], "tags": ["os.getenv", "raise ValueError"]}, {"id": "cs.r.self-is-object", "c": 4, "lv": "recognize", "t": "What self is", "p": "What does this print?", "tags": ["self", "objects"], "log": "your Dec 7 log", "code": "class ClaudeShell:\n    def __init__(self):\n        self.me = self\n\nshell = ClaudeShell()\nprint(shell.me is shell, shell.me is ClaudeShell)"}, {"id": "cs.r.two-shells", "c": 4, "lv": "recognize", "t": "Two shells", "p": "Your __init__, without the client. What does this print?", "tags": ["__init__", "self", "instance attributes"], "code": "class ClaudeShell:\n    def __init__(self, system_prompt=None, log_path=\"session_log.txt\"):\n        self.history = []\n        self.system_prompt = system_prompt\n        self.log_path = log_path\n\na = ClaudeShell(\"be brief\")\nb = ClaudeShell()\na.history.append(\"hi\")\nprint(len(a.history), len(b.history), b.system_prompt)"}, {"id": "cs.r.which-arg", "c": 4, "lv": "recognize", "t": "Which argument went where", "p": "Same __init__. What does this print?", "tags": ["__init__", "keyword arguments"], "code": "class ClaudeShell:\n    def __init__(self, system_prompt=None, log_path=\"session_log.txt\"):\n        self.history = []\n        self.system_prompt = system_prompt\n        self.log_path = log_path\n\ns = ClaudeShell(log_path=\"today.txt\")\nprint(s.system_prompt, s.log_path)"}, {"id": "cs.4", "c": 4, "lv": "use", "t": "Store it on self", "p": "Write a class Shell whose __init__(self, client, system_prompt=None) saves the client and the system prompt on self, and starts self.history as an empty list. Two shells must not share one history.", "s": "class Shell:\n    def __init__(self, client, system_prompt=None):\n        pass\n", "x": "a=Shell(\"c1\"); b=Shell(\"c2\",\"be brief\")\nassert a.client==\"c1\" and a.history==[] and a.system_prompt is None\nassert b.system_prompt==\"be brief\"\na.history.append(1)\nassert b.history==[],\"the two shells share one history\"", "r": "class Shell:\n    def __init__(self, client, system_prompt=None):\n        self.client = client\n        self.history = []\n        self.system_prompt = system_prompt\n", "h": ["Anything saved as self.something stays with that one shell.", "self.history = [] inside __init__ gives each shell its own list."], "tags": ["__init__", "self", "instance attributes"]}, {"id": "cs.r.kwargs-unpack", "c": 5, "lv": "recognize", "t": "One dict, three arguments", "p": "create() stands in for client.messages.create(). What does this print?", "tags": ["**kwargs", "dict", "mutable"], "log": "your Dec 7 log", "code": "def create(model, max_tokens, messages):\n    print(model, max_tokens, len(messages))\n\nhistory = []\nkwargs = {\"model\": \"claude-haiku-5-5\", \"max_tokens\": 1024, \"messages\": history}\nhistory.append({\"role\": \"user\", \"content\": \"hi\"})\ncreate(**kwargs)"}, {"id": "cs.r.ask-success", "c": 5, "lv": "recognize", "t": "When it works", "p": "ask() against a client that always answers. What does this print?", "tags": ["tuple", "return value"], "log": "your Dec 7 log", "code": "class Messages:\n    def create(self, **kwargs):\n        return \"hello back\"\n\nhistory = []\n\ndef ask(user_input):\n    history.append({\"role\": \"user\", \"content\": user_input})\n    reply = Messages().create(messages=history)\n    history.append({\"role\": \"assistant\", \"content\": reply})\n    return reply, None\n\nprint(ask(\"hi\"))"}, {"id": "cs.r.ask-fail", "c": 5, "lv": "recognize", "t": "When the call fails", "p": "ask() against a client that always fails. What does this print?", "tags": ["try/except", "list.pop", "tuple unpacking"], "log": "your Dec 7 log", "code": "class APIError(Exception):\n    pass\n\nclass FailingMessages:\n    def create(self, **kwargs):\n        raise APIError(\"overloaded\")\n\nhistory = []\n\ndef ask(user_input):\n    history.append({\"role\": \"user\", \"content\": user_input})\n    try:\n        response = FailingMessages().create(messages=history)\n    except APIError as e:\n        history.pop()\n        return None, str(e)\n    return response, None\n\ntext, error = ask(\"hello\")\nprint(text, error, len(history))"}, {"id": "cs.r.without-pop", "c": 5, "lv": "recognize", "t": "Without line 67", "p": "The same failure, then a retry that works, but history.pop() is gone. What does this print?", "tags": ["list.pop", "history"], "log": "your Dec 7 log", "code": "history = []\n\ndef ask(user_input, fail):\n    history.append({\"role\": \"user\", \"content\": user_input})\n    if fail:\n        return None, \"overloaded\"\n    history.append({\"role\": \"assistant\", \"content\": \"ok\"})\n    return \"ok\", None\n\nask(\"hello\", fail=True)\nask(\"hello\", fail=False)\nprint([m[\"role\"] for m in history])"}, {"id": "cs.r.what-gets-sent", "c": 5, "lv": "recognize", "t": "What gets sent", "p": "Lines 56–62 of ask(), with no system prompt. What does this print?", "tags": ["dict", "optional key"], "code": "MODEL = \"claude-haiku-5-5\"\nhistory = [{\"role\": \"user\", \"content\": \"hi\"}]\nsystem_prompt = None\n\nkwargs = {\"model\": MODEL, \"max_tokens\": 1024, \"messages\": history}\nif system_prompt:\n    kwargs[\"system\"] = system_prompt\nprint(sorted(kwargs))"}, {"id": "cs.9", "c": 5, "lv": "fix", "log": "your Dec 7 log", "t": "Line 70: take the text blocks", "tags": ["list comprehension", "content blocks"], "p": "Your own note from line 70: response.content is a list of blocks, and the first one isn't always text (with web search it often isn't). Fix reply_text so it joins the text of every block whose type is \"text\", and skips the rest.", "s": "def reply_text(response):\n    return response.content[0].text\n", "x": "from types import SimpleNamespace as _NS\nr1=_NS(content=[_NS(type=\"text\",text=\"hello\")])\nassert reply_text(r1)==\"hello\"\nr2=_NS(content=[_NS(type=\"server_tool_use\",name=\"web_search\"),_NS(type=\"text\",text=\"Found it. \"),_NS(type=\"text\",text=\"Here.\")])\nassert reply_text(r2)==\"Found it. Here.\",\"only the text blocks, all of them, in order\"", "r": "def reply_text(response):\n    return \"\".join(block.text for block in response.content if block.type == \"text\")\n", "h": ["Loop over response.content and keep only blocks where block.type == \"text\".", "\"\".join(block.text for block in response.content if block.type == \"text\")"]}, {"id": "cs.5", "c": 5, "lv": "use", "t": "Build the request", "p": "Lines 56–62 build the request as a dict. Write build_kwargs(history, system_prompt=None) that returns {\"model\": get_model(), \"max_tokens\": 1024, \"messages\": history}, and adds \"system\" only when there is a system prompt.", "s": "def build_kwargs(history, system_prompt=None):\n    pass\n", "x": "h=[{\"role\":\"user\",\"content\":\"hi\"}]\nk=build_kwargs(h)\nassert k=={\"model\":get_model(),\"max_tokens\":1024,\"messages\":h},k\nassert \"system\" not in k\nassert build_kwargs(h,\"be brief\")[\"system\"]==\"be brief\"\nassert \"system\" not in build_kwargs(h,\"\")", "r": "def build_kwargs(history, system_prompt=None):\n    kwargs = {\n        \"model\": get_model(),\n        \"max_tokens\": 1024,\n        \"messages\": history,\n    }\n    if system_prompt:\n        kwargs[\"system\"] = system_prompt\n    return kwargs\n", "h": ["Build the dict first, then add to it.", "if system_prompt: kwargs[\"system\"] = system_prompt"], "tags": ["dict", "optional key"]}, {"id": "cs.6", "c": 5, "lv": "fix", "t": "the unanswered message", "p": "This ask() has a bug. When the call fails, your message stays in history with no answer after it, and the next call sends two user messages in a row. Fix it so a failed call leaves history exactly as it was. (APIError and a fake client come from the checker, so no key is used.)", "s": "class MiniShell(Shell):\n    def ask(self, user_input):\n        self.history.append({\"role\": \"user\", \"content\": user_input})\n        try:\n            response = self.client.messages.create(**build_kwargs(self.history, self.system_prompt))\n        except APIError as e:\n            return None, str(e)\n        text = response.content[0].text\n        self.history.append({\"role\": \"assistant\", \"content\": text})\n        return text, None\n", "x": "\nfrom types import SimpleNamespace as _NS\nclass APIError(Exception): pass\nclass _Msgs:\n    def __init__(self, fail=False): self.fail=fail; self.calls=[]\n    def create(self, **kw):\n        self.calls.append({k:(list(v) if k==\"messages\" else v) for k,v in kw.items()})\n        if self.fail: raise APIError(\"overloaded\")\n        return _NS(content=[_NS(text=\"reply \"+str(len(self.calls)))])\nclass FakeClient:\n    def __init__(self, fail=False): self.messages=_Msgs(fail)\ns=MiniShell(FakeClient(fail=True))\nassert s.ask(\"hi\")==(None,\"overloaded\")\nassert s.history==[],\"the failed message is still in history\"\ns.client=FakeClient()\nassert s.ask(\"hi\")==(\"reply 1\",None)\nassert [m[\"role\"] for m in s.history]==[\"user\",\"assistant\"]", "r": "class MiniShell(Shell):\n    def ask(self, user_input):\n        self.history.append({\"role\": \"user\", \"content\": user_input})\n        try:\n            response = self.client.messages.create(**build_kwargs(self.history, self.system_prompt))\n        except APIError as e:\n            self.history.pop()\n            return None, str(e)\n        text = response.content[0].text\n        self.history.append({\"role\": \"assistant\", \"content\": text})\n        return text, None\n", "h": ["Line 67 in your file is the line that's missing here.", "self.history.pop() removes the last item."], "tags": ["try/except", "list.pop", "history"]}, {"id": "cs.7", "c": 5, "lv": "use", "t": "Read the (text, error) answer", "p": "ask() always gives back two things: (text, None) when it works, or (None, error) when it fails. Write show(result) that returns \"Claude: TEXT\" on success, or \"[API error]: ERROR\" on failure.", "s": "def show(result):\n    pass\n", "x": "assert show((\"hello\",None))==\"Claude: hello\"\nassert show((None,\"overloaded\"))==\"[API error]: overloaded\"", "r": "def show(result):\n    text, error = result\n    if error:\n        return f\"[API error]: {error}\"\n    return f\"Claude: {text}\"\n", "h": ["Unpack first: text, error = result", "Check error, not text."], "tags": ["tuple unpacking", "if/else"]}, {"id": "cs.8", "c": 5, "lv": "use", "t": "Mini shell (capstone)", "p": "Put it all together. Write a class ClaudeShell with __init__(self, client, system_prompt=None) and ask(self, user_input) that works like lines 46–72: add your message, call self.client.messages.create(**build_kwargs(...)), take the message back off if the call raises APIError, and return (text, None) or (None, error). Write it without looking at the earlier drills.", "s": "class ClaudeShell:\n    def __init__(self, client, system_prompt=None):\n        pass\n\n    def ask(self, user_input):\n        pass\n", "x": "\nfrom types import SimpleNamespace as _NS\nclass APIError(Exception): pass\nclass _Msgs:\n    def __init__(self, fail=False): self.fail=fail; self.calls=[]\n    def create(self, **kw):\n        self.calls.append({k:(list(v) if k==\"messages\" else v) for k,v in kw.items()})\n        if self.fail: raise APIError(\"overloaded\")\n        return _NS(content=[_NS(text=\"reply \"+str(len(self.calls)))])\nclass FakeClient:\n    def __init__(self, fail=False): self.messages=_Msgs(fail)\nc=FakeClient(); s=ClaudeShell(c,\"be brief\")\nassert s.ask(\"one\")==(\"reply 1\",None)\nassert s.ask(\"two\")==(\"reply 2\",None)\nassert len(s.history)==4\nassert c.messages.calls[1][\"system\"]==\"be brief\"\nassert len(c.messages.calls[1][\"messages\"])==3,\"each call should send the whole conversation so far\"\ns.client=FakeClient(fail=True)\nassert s.ask(\"three\")==(None,\"overloaded\") and len(s.history)==4\nassert \"system\" not in (lambda c2:(ClaudeShell(c2).ask(\"x\"),c2.messages.calls[0])[1])(FakeClient())", "r": "class ClaudeShell:\n    def __init__(self, client, system_prompt=None):\n        self.client = client\n        self.history = []\n        self.system_prompt = system_prompt\n\n    def ask(self, user_input):\n        self.history.append({\"role\": \"user\", \"content\": user_input})\n        try:\n            response = self.client.messages.create(**build_kwargs(self.history, self.system_prompt))\n        except APIError as e:\n            self.history.pop()\n            return None, str(e)\n        text = response.content[0].text\n        self.history.append({\"role\": \"assistant\", \"content\": text})\n        return text, None\n", "h": ["Same order as your file: append, try the call, pop on failure, append the answer.", "build_kwargs(self.history, self.system_prompt) builds the request."], "tags": ["class", "composition", "history"]}]};
+const K='de_cs',LV={recognize:'Recognize',use:'Use',fix:'Fix'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const IT=BANK.items,byId=Object.fromEntries(IT.map(x=>[x.id,x]));
+// de_cs is shared with the frozen v1 Drill Engine: keep every field, add our own beside them.
+let st={};try{st=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){st={}}
+['solved','sd','rev','tag','att','draft','conf','back','park','late'].forEach(f=>{if(!st[f]||typeof st[f]!=='object')st[f]={}});
+function save(){st.list=IT.map(x=>[x.id,x.t]);try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}}
+// No repeats in one session: what you've seen since this page opened in this tab.
+let seen=[];try{seen=JSON.parse(sessionStorage.getItem('pr_seen')||'[]')}catch(e){}
+const markSeen=id=>{if(!seen.includes(id)){seen.push(id);try{sessionStorage.setItem('pr_seen',JSON.stringify(seen))}catch(e){}}};
+let missedNow=[];try{missedNow=JSON.parse(sessionStorage.getItem('pr_missed')||'[]')}catch(e){}
+
+// A chunk opens when the hub trail says it's done (any thread), or when you've already passed something in it.
+function trailDone(){let h=null;try{h=JSON.parse(localStorage.getItem('v15_hub')||'null')}catch(e){}
+  const out=[];(h&&h.threads||[]).forEach(t=>((t.trail&&t.trail.done)||[]).forEach(d=>out.push(String(d).toLowerCase())));return out}
+const DONE=trailDone();
+const passed=id=>st.solved[id]!=null;
+// Chunks are read in order, so a later chunk on the trail opens the earlier ones too.
+const onTrail=ch=>DONE.some(d=>ch.al.some(a=>d.includes(a.toLowerCase())));
+const chunkOpen=c=>BANK.chunks.some(ch=>ch.c>=c&&onTrail(ch))||IT.some(x=>x.c===c&&passed(x.id));
+// Coverage, not perfection: a recognize item counts as covered once passed, parked, or honestly missed (it waits in Come back to).
+const recClear=c=>IT.filter(x=>x.c===c&&x.lv==='recognize').every(x=>passed(x.id)||st.park[x.id]||st.back[x.id]);
+const isOpen=x=>chunkOpen(x.c)&&(x.lv==='recognize'||recClear(x.c));
+
+let cur=null,conf=null,out='',outCls='',ai='',hintI=0;
+function pickFirst(){
+  if(st.pcur&&byId[st.pcur]&&isOpen(byId[st.pcur])&&!passed(st.pcur))return st.pcur;
+  const f=IT.find(x=>isOpen(x)&&!passed(x.id)&&!st.park[x.id]&&!missedNow.includes(x.id));return f?f.id:null}
+function show(id){cur=id;conf=null;out='';outCls='';ai='';hintI=0;if(id){st.pcur=id;markSeen(id);save()}render()}
+
+function reachBack(){
+  const pool=IT.filter(x=>isOpen(x)&&!seen.includes(x.id)&&(passed(x.id)||st.back[x.id]||st.park[x.id]));
+  if(!pool.length){out='Nothing left to reach back to this session. Everything open has had its turn.';outCls='';render();return}
+  const w=x=>(st.back[x.id]?1e13:0)+(st.park[x.id]?5e12:0)+(Date.now()-(st.rev[x.id]||st.sd[x.id]||0));
+  pool.sort((a,b)=>w(b)-w(a));show(pool[0].id)}
+
+function renderCur(){
+  const el=$('cur');
+  if(!cur){const nx=BANK.chunks.find(c=>!chunkOpen(c.c));
+    el.innerHTML=`<div class="card"><div class="k">Caught up</div><h2>Nothing new is open.</h2><p class="q">${nx?`${esc(nx.name)} opens when it's done on your hub trail.`:'Every chunk in the bank is open.'} You can reach back to what you've already got.</p>
+    <div class="row"><button class="pri" onclick="reachBack()">Reach back</button></div><div class="out ${out?'show':''}">${esc(out)}</div></div>`;return}
+  const x=byId[cur],ch=BANK.chunks.find(c=>c.c===x.c),rec=x.lv==='recognize',done=passed(x.id),blocked=rec&&missedNow.includes(x.id);
+  const val=st.draft[x.id]!=null?st.draft[x.id]:(rec?'':(done&&typeof st.solved[x.id]==='string'?st.solved[x.id]:x.s));
+  el.innerHTML=`<div class="card">
+    <div class="k">${esc(ch.name)} · <b>${LV[x.lv]}</b>${done?' · you have this one':''}${st.park[x.id]?' · parked':''}${x.log?` · you stumbled on this in ${esc(x.log)}`:''}</div>
+    <h2>${esc(x.t)}</h2><p class="q">${esc(x.p)}</p>
+    ${rec?`${x.code?`<pre class="code">${esc(x.code)}</pre>`:''}<label class="k" for="ta">${x.code?'What it prints':'Your answer'}</label><textarea id="ta" spellcheck="false" autocapitalize="off" autocorrect="off" ${blocked?'disabled':''}>${esc(val)}</textarea>`
+         :`<textarea id="ta" class="ed" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Your code">${esc(val)}</textarea>`}
+    <div class="conf" role="group" aria-label="How sure are you (optional)"><span>How sure? (optional)</span>${['Sure','Think so','Guessing'].map(c=>`<button aria-pressed="${conf===c}" onclick="conf=${conf===c?'null':`'${c}'`};render()">${c}</button>`).join('')}</div>
+    <div class="row"><button class="pri" id="go" onclick="check()" ${blocked?'disabled':''}>${rec?'Check':'Run checks'}</button>
+      ${!rec&&x.h?`<button onclick="hint()">Hint</button>`:''}<button onclick="askClaude()">Ask Claude</button>
+      ${!done?`<button onclick="park()">${st.park[x.id]?'Unpark':'Park it'}</button>`:''}<button onclick="nextUp()">Next</button><button onclick="reachBack()">Reach back</button></div>
+    <div class="out ${out?'show':''} ${outCls}" id="out">${esc(out)}</div><div class="out ai ${ai?'show':''}">${esc(ai)}</div>
+    ${blocked?'<p class="note">You saw the real output, so this one waits for another session. It\'s in Come back to.</p>':''}
+    ${rec?'':'<p class="note">Checks run on this device, offline once Python has loaded here. Claude is called only when you press Ask Claude.</p>'}</div>`;
+  const ta=$('ta');if(ta){ta.oninput=()=>{st.draft[x.id]=ta.value;save()};
+    ta.onkeydown=e=>{if(e.key==='Tab'&&!rec){e.preventDefault();document.execCommand('insertText',false,'    ')}if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();check()}}}
+}
+function renderSide(){
+  $('chunks').innerHTML=BANK.chunks.map(c=>{const open=chunkOpen(c.c),xs=IT.filter(x=>x.c===c.c);
+    return `<div class="ch"><div class="n">${esc(c.name)}</div><div class="s">${open?(recClear(c.c)?'Open':'Open · recognize first'):'Opens when it\'s done on your trail'}</div>
+    ${xs.length?'':'<div class="s">Items get written from your code after you read it.</div>'}<div class="its">${xs.map(x=>{const ok=isOpen(x);return `<button class="it ${passed(x.id)?'got':''} ${x.id===cur?'on':''} ${ok?'':'lock'} ${st.park[x.id]?'park':''}" ${ok?`onclick="show('${x.id}')"`:'disabled'} title="${esc(LV[x.lv]+': '+x.t)}">${LV[x.lv]}: ${esc(x.t)}</button>`}).join('')}</div></div>`}).join('');
+  const nx=BANK.chunks.find(c=>!chunkOpen(c.c));
+  $('nextChunk').textContent=nx?`Next: ${nx.name}. Mark it done on the hub trail when you've read it, and it opens here.`:'';
+  const got=IT.filter(x=>passed(x.id));$('noStones').hidden=!!got.length;
+  $('stones').innerHTML=got.map(x=>`<li><span>${esc(x.t)} <small>${LV[x.lv]}</small></span></li>`).join('');
+  const lt=IT.filter(x=>st.late[x.id]);$('lateSec').hidden=!lt.length;$('late').innerHTML=lt.map(x=>`<li><span>${esc(x.t)} <small>${esc(st.late[x.id])}</small></span></li>`).join('');
+  const bk=IT.filter(x=>st.back[x.id]&&!st.park[x.id]);$('backSec').hidden=!bk.length;$('back').innerHTML=bk.map(x=>`<li><span>${esc(x.t)} <small>${st.back[x.id].sure?'you were sure':'missed'} · ${esc(st.back[x.id].d)}</small></span></li>`).join('');
+  const pk=IT.filter(x=>st.park[x.id]);$('parkSec').hidden=!pk.length;$('parked').innerHTML=pk.map(x=>`<li><span>${esc(x.t)} <small>${LV[x.lv]}</small></span></li>`).join('');
+}
+function render(){renderCur();renderSide()}
+
+let pyP;
+const getPy=()=>pyP||(pyP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+  s.onload=()=>loadPyodide().then(res,rej);s.onerror=()=>{pyP=null;rej(new Error('Python could not load. Open this page once with a connection and it will work offline after that.'))};document.head.appendChild(s)}));
+async function runPy(code){const py=await getPy(),log=[];py.setStdout({batched:s=>log.push(s)});py.setStderr({batched:s=>log.push(s)});
+  try{await py.runPythonAsync(code,{globals:py.globals.get('dict')()});return {ok:true,log}}
+  catch(e){const m=String(e.message).trim().split('\n'),i=m.map(l=>l.includes('File "<exec>"')).lastIndexOf(true);const tail=m.slice(i>-1?i+1:-3).join('\n').trim();log.push(tail==='AssertionError'?'AssertionError: one of the checks failed.':tail);return {ok:false,log}}}
+const norm=s=>String(s).replace(/\r/g,'').split('\n').map(l=>l.trimEnd()).join('\n').trim().replace(/"/g,"'");
+
+async function check(){
+  const x=byId[cur],ta=$('ta'),val=ta.value,b=$('go');b.disabled=true;out='Running…';outCls='';renderCur();
+  let pass=false;
+  try{
+    if(x.lv==='recognize'){
+      if(!val.trim()){out='Write what you think it prints first.';b.disabled=false;renderCur();return}
+      let real;if(x.code){const r=await runPy(x.code);real=r.log.join('\n');pass=norm(val)===norm(real)}
+      else{const w=s=>String(s).toLowerCase().replace(/[,;]/g,' ').replace(/\s+/g,' ').trim();real=x.a[0];pass=x.a.some(a=>w(a)===w(val))}
+      out=x.code?(pass?`Yes. It prints:\n${real}`:`Not quite. It actually prints:\n${real}\n\nTrace it once line by line with the output in front of you.`):(pass?`Yes: ${real}`:`Not quite. The answer is: ${real}`);
+      if(!pass){missedNow.push(x.id);try{sessionStorage.setItem('pr_missed',JSON.stringify(missedNow))}catch(e){}}
+    }else{
+      const uf=IT.filter(y=>y.lv!=='recognize'),k=uf.indexOf(x);
+      const pre='import asyncio\n'+uf.slice(0,k).map(y=>y.r).join('\n'); // earlier items' reference answers are the foundation
+      const r=await runPy(pre+'\n'+val+'\n'+x.x);pass=r.ok;out=r.log.join('\n')+(pass?'\nAll checks passed.':'');
+    }
+  }catch(e){out=e.message;outCls='bad';b.disabled=false;renderCur();return}
+  record(x,pass,val);outCls=pass?'ok':'bad';render();
+}
+function record(x,pass,val){
+  st.att[x.id]=(st.att[x.id]||0)+1;
+  x.tags.forEach(t=>{const s=st.tag[t]||(st.tag[t]={p:0,f:0});pass?s.p++:s.f++});
+  if(conf)st.conf[x.id]={c:conf,ok:pass,d:today()};
+  if(pass){
+    const lateDay=(st.park[x.id]||(st.back[x.id]&&st.back[x.id].d!==today()));
+    if(!passed(x.id)){st.solved[x.id]=val;st.sd[x.id]=Date.now();if(lateDay)st.late[x.id]=today()}
+    st.rev[x.id]=Date.now();delete st.back[x.id];delete st.park[x.id];delete st.draft[x.id];
+  }else if(x.lv==='recognize'||conf==='Sure'){st.back[x.id]={d:today(),sure:conf==='Sure'}}
+  save();
+}
+function hint(){const h=byId[cur].h;out='Hint: '+h[hintI%h.length];hintI++;outCls='';renderCur()}
+function park(){const id=cur;if(st.park[id])delete st.park[id];else st.park[id]=today();save();
+  if(st.park[id]){const n=pickFirst();show(n&&n!==id?n:null)}else render()}
+function nextUp(){const n=IT.find(x=>x.id!==cur&&isOpen(x)&&!passed(x.id)&&!st.park[x.id]&&!missedNow.includes(x.id)&&!seen.includes(x.id))||IT.find(x=>x.id!==cur&&isOpen(x)&&!passed(x.id)&&!st.park[x.id]&&!missedNow.includes(x.id));
+  if(n)show(n.id);else{show(null)}}
+async function askClaude(){
+  const key=localStorage.getItem('de_api_key'),x=byId[cur];
+  if(!key){ai='No API key on this device. Add it once in the v1 Drill Engine with the KEY button.';renderCur();return}
+  ai='Thinking…';renderCur();
+  const body={model:localStorage.getItem('de_model')||'claude-haiku-5-5',max_tokens:300,
+    system:'Terse Python coach. Damon is reviewing his own code from memory. Never give the answer, the printed output or a full solution. At most 4 lines: name the concept and give one nudge.',
+    messages:[{role:'user',content:`${LV[x.lv]} item: ${x.p}\n\n${x.code?'Code:\n'+x.code+'\n\n':''}My answer:\n${$('ta').value}\n\nLast result:\n${out||'not checked yet'}`}]};
+  try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||r.status);ai=j.content.map(c=>c.text||'').join('')}
+  catch(e){ai='Claude is unavailable: '+e.message}
+  renderCur()}
+function toggleTheme(){const n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);
+  try{localStorage.setItem('v11_theme',n)}catch(e){}document.querySelector('meta[name=theme-color]').content=n==='dark'?'#1c1a12':'#efd9a6'}
+save();show(pickFirst());
+</script>
+</body>
+</html>
