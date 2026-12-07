@@ -4,28 +4,34 @@ Sankofa is an Akan principle: reach back, understand where you are, and move for
 
 ## Try it
 
-The Dashboard and Drill Engine run in the browser, with nothing to install:
+The tools run in the browser, with nothing to install:
 
-- **Open the app:** https://dmn-collins-glitch.github.io/sankofa-tools/
+- **Open the app:** https://dmn-collins-glitch.github.io/sankofa-tools/ (it opens on the ANKO Hub)
 - **Install it:** in Safari on a Mac, choose File, then Add to Dock. On an iPhone, tap Share, then Add to Home Screen. Once installed, it opens offline.
 
-You'll start with an empty dashboard. Your data stays on your device and is never sent to this repo.
+You'll start empty. Your data stays on your device and is never sent to this repo.
 
 ## What's here
 
-**Dashboard** (`AaE_Dashboard.html`) is the daily view: study and practice sessions, progress through the Python curriculum, certification tracking, and a backup reminder.
+**ANKO Hub** (`ANKO_Hub.html`) is the daily page. It shows the live threads and the one next step on each, laid out as a trail for the season. There are no due dates and no streaks. Threads load from a private file kept on each device, so nothing personal lives in this repo.
 
-**Drill Engine** (`AaE_Drill_Engine.html`) is Python practice. Drills run and are graded in the browser with Pyodide, so your code never leaves your device. It tracks weak concepts and brings them back for review. AI coaching is optional and uses your own Anthropic API key, which stays on your device.
+**Practice** (`ANKO_Practice.html`) is going back to code I've already built and closed, with the source shut. Items come only from my own code and open as each chunk is done on the hub trail. There are three levels (recognize, use, fix), and only recognize gates moving on.
 
-**Plan** (`AaE_Plan.html`) is the milestone plan: phases, certifications, projects and the weekly protocol. It's here to read, as a record of how the work is sequenced.
-
-**Claude Shell** (`claude_shell/`) is a Python command-line wrapper around the Claude API, built module by module as I learned the language.
+**Claude Shell** (`claude_shell/`) is a Python command-line wrapper around the Claude API. I'm reading it line by line, breaking it on purpose and explaining it back.
 
 **Weekly scan** (`snkf_protocol/`) is a structured weekly review of the AI ecosystem. Claude suggests what matters, and I review and decide before anything counts.
 
-**Stock screener** (`Stock_Portfolio_Screener.html`) is the tool for a rules-based trading framework.
+**Transfer** (`Sankofa_Transfer.html`) moves data between a local copy and the hosted app. The API key is left out on purpose.
 
-**Drill banks** (`drill_banks/`) hold the question sets the Drill Engine draws from.
+**Preflight** (`preflight.sh`) is a read-only hygiene check to run before an editing session.
+
+### Frozen v1
+
+These stay as a record and a template. They still work, but they don't change:
+
+- **Plan** (`AaE_Plan.html`): the v1 milestone plan, kept public as a template for career changers.
+- **Dashboard** (`AaE_Dashboard.html`): the v1 daily view, with a link to the hub.
+- **Drill Engine** (`AaE_Drill_Engine.html`) and **drill banks** (`drill_banks/`): v1 Python drills, graded in the browser with Pyodide. Practice replaced it and shares its saved progress.
 
 ## How it's built
 
@@ -33,7 +39,7 @@ You'll start with an empty dashboard. Your data stays on your device and is neve
 - **Local-first.** Data lives in your browser's storage, not on a server. Each tool can export and import a backup file.
 - **Private by default.** No accounts, no tracking. API keys are entered once per device and never saved to files or backups.
 - **Human in the loop.** Where AI is used, it suggests and a person decides. That principle runs through everything here.
-- **Works offline.** Once installed, the Dashboard and Drill Engine open with no connection.
+- **Works offline.** Once installed, the hub, Practice and the v1 tools open with no connection.
 
 ## Running it locally
 
@@ -43,7 +49,7 @@ Clone the repo, then from its folder:
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000/AaE_Dashboard.html`.
+Then open `http://localhost:8000/ANKO_Hub.html`.
 
 To move your data from a local copy to the hosted app, open `Sankofa_Transfer.html` on both and follow its three steps. Only Sankofa data moves, and the API key is left out on purpose.
 
