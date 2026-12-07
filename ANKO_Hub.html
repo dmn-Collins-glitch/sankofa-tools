@@ -80,7 +80,7 @@ body.pv{border-radius:0;margin:0;padding:0;min-height:100vh;padding-bottom:env(s
 <div class="hb">
   <header class="hb-top">
     <div class="hb-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M44 30a14 14 0 1 0-14 14"/><path d="M70 44a14 14 0 1 0-14-14"/><path d="M56 70a14 14 0 1 0 14-14"/><path d="M30 56a14 14 0 1 0 14 14"/><rect x="42" y="42" width="16" height="16" transform="rotate(45 50 50)"/></g></svg>ANKO Hub<span class="hb-pill" id="hbSeason">Season 1 · Nkyinkyim</span><span class="hb-pill" id="hbCheck" hidden></span></div>
-    <div class="hb-acts"><span class="hb-date" id="hbDate"></span><button class="pv-btn" onclick="openDrillEngine()">Drill Engine</button><button class="hb-icon" id="hbTheme" onclick="toggleTheme()" aria-label="Switch light or dark">&#9681;</button></div>
+    <div class="hb-acts"><span class="hb-date" id="hbDate"></span><button class="pv-btn" onclick="openPractice()">Practice</button><button class="hb-icon" id="hbTheme" onclick="toggleTheme()" aria-label="Switch light or dark">&#9681;</button></div>
   </header>
 
   <section id="pathView" aria-label="Today on the trail"></section>
@@ -98,15 +98,16 @@ body.pv{border-radius:0;margin:0;padding:0;min-height:100vh;padding-bottom:env(s
     <div id="hbConfirm"></div>
   </section>
 
-  <footer class="hb-foot"><a href="AaE_Dashboard.html">v1 Dashboard: log, drills panel, backup</a><a href="Sankofa_Transfer.html">Transfer</a><a href="AaE_Plan.html">v1 Plan</a></footer>
+  <footer class="hb-foot"><a href="AaE_Dashboard.html">v1 Dashboard: log, drills panel, backup</a><a href="Sankofa_Transfer.html">Transfer</a><a href="AaE_Drill_Engine.html">v1 Drill Engine</a><a href="AaE_Plan.html">v1 Plan</a></footer>
 </div>
 <script>
 // ── shared helpers (same behaviour as the Dashboard) ──
 function escH(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function parseLD(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
-// Same window, so a Home Screen app keeps one storage: drills passed there add stones here. The Drill Engine links back.
-function openDrillEngine(){location.href='AaE_Drill_Engine.html';}
+// Same window, so a Home Screen app keeps one storage: items passed in Practice add stones here. Practice links back.
+// The v1 Drill Engine is frozen; it's linked from the footer and shares de_cs.
+function openPractice(){location.href='ANKO_Practice.html';}
 let sessions=[];try{const s=JSON.parse(localStorage.getItem('v9d_sessions')||'[]');if(Array.isArray(s))sessions=s.filter(x=>x&&x.date);}catch(e){}
 let hub={season:1,rhythm:[],threads:[]};
 function loadHub(){try{const h=JSON.parse(localStorage.getItem('v15_hub')||'null');if(h&&Array.isArray(h.threads))hub=h;}catch(e){}}
@@ -193,7 +194,7 @@ function renderPath(){
   const takeBtn=(i,ghost)=>`<button class="pv-btn${ghost?' ghost':''}" onclick="pvEditing=${i};pvLevel='';renderPath()" ${hub.threads[i].next?'':'disabled'}>Take the step</button>`;
   // One step card. Main: the Anko touch (or Sunday planning). Project: the day's project, with its own close-out.
   const stepCard=(i,main)=>{const x=hub.threads[i];
-    const ctl=pvEditing===i?closeForm(i):`<div class="pv-row">${takeBtn(i,!main)}${main?`<button class="pv-btn ghost" onclick="openDrillEngine()">Open Drill Engine</button>${peek}`:''}</div>`;
+    const ctl=pvEditing===i?closeForm(i):`<div class="pv-row">${takeBtn(i,!main)}${main?`<button class="pv-btn ghost" onclick="openPractice()">Practice</button>${peek}`:''}</div>`;
     const k=main?(d===0?'planning move':'Anko touch · next step on the trail'):`${dayLong} project`;
     return `<div class="pv-step${main?'':' pv-proj'}"><div class="k">${escH(x.name)} · ${k}</div><h3>${escH(x.next||'Write the next action in the Threads panel')}</h3>${lastLine(x)}${ctl}</div>`;};
   // Side trails: the next two live threads. Closing one out is optional, never owed.
@@ -207,7 +208,7 @@ function renderPath(){
     <div class="pv-fig" id="pvTrail" role="img" aria-label="Season trail: steps behind, the current step, and steps ahead"></div></div>
   <div class="pv-side">${others.map(sideCard).join('')}
     <div class="pv-card"><h4>Cairn · I can now</h4><div class="pv-cairn"><svg viewBox="0 0 72 88" aria-hidden="true">${Array.from({length:stones},(_,i)=>`<ellipse cx="36" cy="${78-i*20}" rx="${30-i*5}" ry="10" fill="currentColor" opacity="${.9-i*.12}"/>`).join('')}</svg><b>${cn.solved}</b></div>
-    <p>One stone per drill passed from your own code. Stones never fall off.${cn.weak?` ${cn.weak} to review.`:''}</p></div></div>
+    <p>One stone per Practice item passed from your own code. Stones never fall off.${cn.weak?` ${cn.weak} to review.`:''}</p></div></div>
   <div class="pv-wk">${DAYS.map((n,i)=>`<span class="${i===d?'now':''}${touched.has(i)&&pvPeek==null?' t':''}" onclick="pvPeek=${i}===new Date().getDay()?null:${i};pvEditing=null;renderPath()" style="cursor:pointer" title="Preview ${n}"><b>${n}</b>${escH(pvRhythm(i).theme)}</span>`).join('')}</div>`;
   pvRO.disconnect();const s=document.getElementById('pvTrail');if(s){pvRO.observe(s);drawPathTrail();}
 }
