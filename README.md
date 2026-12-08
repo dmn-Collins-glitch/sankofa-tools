@@ -13,7 +13,7 @@ You'll start empty. Your data stays on your device and is never sent to this rep
 
 ## What's here
 
-**ANKO Hub** (`ANKO_Hub.html`) is the daily page. It shows the live threads and the one next step on each, laid out as a trail for the season. There are no due dates and no streaks. Threads load from a private file kept on each device, so nothing personal lives in this repo.
+**ANKO Hub** (`ANKO_Hub.html`) is the daily page. It shows the live threads and the one next step on each, laid out as a trail for the season, plus a short log of where I've been. There are no due dates and no streaks. The hub is read-only: it shows a private threads file that lives outside this repo, so nothing personal is here. That file is the single source of truth. A Claude chat updates it when I close a session, and I load the new copy on each device.
 
 **Practice** (`ANKO_Practice.html`) is going back to code I've already built and closed, with the source shut. Items come only from my own code and open as each chunk is done on the hub trail. There are three levels (recognize, use, fix), and only recognize gates moving on.
 

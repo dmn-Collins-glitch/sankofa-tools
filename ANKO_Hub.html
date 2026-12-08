@@ -10,7 +10,9 @@
 <script>try{const t=localStorage.getItem('v11_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
 /* ANKO Hub (v2). Its own page: the v1 Dashboard stays separate. Same storage keys, same site, so no transfer needed.
-   Reads v15_hub (threads, season, rhythm), de_cs ("I can now"), v9d_sessions (touched days). Writes only v15_hub and v11_theme. */
+   Read-only since 2026-12-08: the private threads file is the single source of truth and Claude Chat is its only writer.
+   Reads v15_hub (threads, season, rhythm, log), de_cs ("I can now"), v9d_sessions (touched days).
+   Writes v15_hub only when you load a threads file, and v11_theme. */
 :root{--fd:'Outfit',sans-serif;--fb:'Inter',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;font:16px/1.55 var(--fb);overflow-x:clip}
@@ -71,30 +73,41 @@ body.pv{border-radius:0;margin:0;padding:0;min-height:100vh;padding-bottom:env(s
 .hb-file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--p-ink);cursor:pointer;font-weight:600;font-size:15px}
 .hb-file input{position:absolute;width:1px;height:1px;opacity:0}
 .hb-msg{font-size:14px;color:var(--p-mute);margin-left:10px}
+.lg{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--p-line)}
+.lg .d{font-weight:600}.lg .d small{display:block;font-weight:400;color:var(--p-mute);font-size:13px}
+.lg .c{font-weight:500}.lg .s,.lg .nx{grid-column:2;font-size:14px;color:var(--p-mute)}.lg .s b,.lg .nx b{color:var(--p-ink);font-weight:600}
+.th .x{min-height:0;padding:0;border:0;cursor:default}
+body.drop .hb{outline:3px dashed var(--p-gold);outline-offset:-8px}
 .hb-foot{display:flex;flex-wrap:wrap;gap:16px;padding:22px 0 40px;border-top:1px solid var(--p-line);font-size:14px}
 .hb-foot a{color:var(--p-mute)}
-@media(max-width:600px){.th{grid-template-columns:minmax(0,1fr)}.th .l{grid-column:1}.hb-date{display:none}}
+@media(max-width:600px){#hbFile{display:none}.th,.lg{grid-template-columns:minmax(0,1fr)}.th .l,.lg .s,.lg .nx{grid-column:1}.hb-date{display:none}}
 </style>
 </head>
 <body class="pv">
 <div class="hb">
   <header class="hb-top">
-    <div class="hb-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M44 30a14 14 0 1 0-14 14"/><path d="M70 44a14 14 0 1 0-14-14"/><path d="M56 70a14 14 0 1 0 14-14"/><path d="M30 56a14 14 0 1 0 14 14"/><rect x="42" y="42" width="16" height="16" transform="rotate(45 50 50)"/></g></svg>ANKO Hub<span class="hb-pill" id="hbSeason">Season 1 · Nkyinkyim</span><span class="hb-pill" id="hbCheck" hidden></span></div>
+    <div class="hb-brand"><svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><path d="M44 30a14 14 0 1 0-14 14"/><path d="M70 44a14 14 0 1 0-14-14"/><path d="M56 70a14 14 0 1 0 14-14"/><path d="M30 56a14 14 0 1 0 14 14"/><rect x="42" y="42" width="16" height="16" transform="rotate(45 50 50)"/></g></svg>ANKO Hub<span class="hb-pill" id="hbSeason">Season 1 · Nkyinkyim</span><span class="hb-pill" id="hbCheck" hidden></span><span class="hb-pill" id="hbFile" hidden></span></div>
     <div class="hb-acts"><span class="hb-date" id="hbDate"></span><button class="pv-btn" onclick="openPractice()">Practice</button><button class="hb-icon" id="hbTheme" onclick="toggleTheme()" aria-label="Switch light or dark">&#9681;</button></div>
   </header>
 
   <section id="pathView" aria-label="Today on the trail"></section>
 
+  <section class="hb-sec" aria-labelledby="lgH">
+    <h4 id="lgH">Where you've been</h4>
+    <p class="sub">This week's touches, since Sunday, newest first. Claude Chat adds one line set each time you close a session.</p>
+    <div id="lgList"></div>
+  </section>
+
   <section class="hb-sec" aria-labelledby="thH">
     <h4 id="thH">Threads</h4>
-    <p class="sub">One next action each. Tap one to edit it. No due dates.</p>
+    <p class="sub">One next action each. No due dates. They change in Claude Chat, then arrive here with the threads file.</p>
     <div id="thList"></div>
   </section>
 
   <section class="hb-sec" aria-labelledby="ldH">
-    <h4 id="ldH">This device</h4>
-    <p class="sub">Threads, season and rhythm live only on this device. Save them to your threads file on Sunday; that file is your backup and how you move to another device.</p>
-    <button class="hb-file" style="background:none;color:inherit;font-family:inherit" onclick="saveThreads()">Save threads file</button> <label class="hb-file">Load threads file<input type="file" accept=".json,application/json" onchange="importThreads(event)"></label><span class="hb-msg" id="hbMsg" role="status"></span>
+    <h4 id="ldH">Threads file</h4>
+    <p class="sub">The hub only shows your threads file; it never edits it. When Claude Chat gives you a new one, save it over the old file, then load it here on each device you use. On a Mac you can also drop the file onto this page.</p>
+    <label class="hb-file">Load threads file<input type="file" accept=".json,application/json" onchange="importThreads(event)"></label><span class="hb-msg" id="hbMsg" role="status"></span>
     <div id="hbConfirm"></div>
   </section>
 
@@ -111,7 +124,12 @@ function openPractice(){location.href='ANKO_Practice.html';}
 let sessions=[];try{const s=JSON.parse(localStorage.getItem('v9d_sessions')||'[]');if(Array.isArray(s))sessions=s.filter(x=>x&&x.date);}catch(e){}
 let hub={season:1,rhythm:[],threads:[]};
 function loadHub(){try{const h=JSON.parse(localStorage.getItem('v15_hub')||'null');if(h&&Array.isArray(h.threads))hub=h;}catch(e){}}
-function saveHub(){localStorage.setItem('v15_hub',JSON.stringify(hub));}
+// The touch log: [{date, thread, covered, stumbles:[], next}], appended by Claude Chat at close. Newest first here.
+const hubLog=()=>(Array.isArray(hub.log)?hub.log:[]).filter(e=>e&&e.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const lastLog=name=>hubLog().find(e=>e.thread===name)||null;
+// The file's date: its "updated" stamp, else its newest log entry.
+const fileDate=h=>(h&&(h.updated||((Array.isArray(h.log)?h.log:[]).map(e=>e&&e.date).filter(Boolean).sort().pop())))||'';
+const niceDate=ds=>{try{const d=parseLD(ds);return isNaN(d)?ds:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});}catch(e){return ds;}};
 // "I can now": drills from his own code (Drill Engine, de_cs) that passed every check. Never self-marked.
 function canNow(){
   let st=null;try{st=JSON.parse(localStorage.getItem('de_cs')||'null');}catch(e){}
@@ -130,7 +148,7 @@ function toggleTheme(){
 // ── v2 PATH VIEW ──────────────────────────────────────
 // Default hub view. Today's headline comes from the rhythm, the step from the thread the day names
 // (else the first live thread), and the trail from that thread's optional trail {done:[],ahead:[]} in v15_hub.
-// "I can now" stones come only from de_cs (never self-marked). Confidence on Done is saved as t.lastLevel and changes no count.
+// "I can now" stones come only from de_cs (never self-marked). The hub is read-only: Last lines come from the log.
 const ADINKRA=[
   ['Sankofa','go back and get it. Reach back before you plan forward.'],
   ['Dwennimmen',"ram's horns. Humility together with strength."],
@@ -140,7 +158,7 @@ const ADINKRA=[
   ['Nea Onnim No Sua A, Ohu','one who does not know can know by learning.'],
   ['Akoma','the heart. Patience and rest.']];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-let pvEditing=null,pvLevel='',pvPeek=null; // pvEditing: index of the thread being closed out, or null
+let pvPeek=null;
 const escA=x=>escH(x).replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const pvShort=s=>{s=String(s||'');const c=s.lastIndexOf(':');s=(c>-1?s.slice(c+1):s).trim();return s.length>22?s.slice(0,21)+'…':s;};
 function pvDay(){return pvPeek==null?new Date().getDay():pvPeek;}
@@ -168,7 +186,7 @@ function pvProjectIndex(d,main){
 function pvTouched(){ // days this week (Sun–Sat) with a logged session or a closed next action
   const now=parseLD(todayStr()),start=new Date(now);start.setDate(now.getDate()-now.getDay());
   const set=new Set(),add=ds=>{if(!ds)return;const d=parseLD(ds);if(d>=start&&d<=now)set.add(d.getDay());};
-  sessions.forEach(s=>add(s.date));hub.threads.forEach(t=>add(t.lastDate));return set;
+  sessions.forEach(s=>add(s.date));hub.threads.forEach(t=>add(t.lastDate));hubLog().forEach(e=>add(e.date));return set;
 }
 function renderPath(){
   const el=document.getElementById('pathView');if(!el)return;
@@ -183,23 +201,19 @@ function renderPath(){
   }
   const ti=pvMainIndex(d),t=hub.threads[ti],pi=pvProjectIndex(d,ti);
   const head=r.theme?`${dayLong}. ${escH(r.theme)}.`:`${dayLong}.`;
-  const lede=(r.rest?escH(r.rest)+'. ':'')+(d===0?"Read the plan, check each thread's next action, and shift the split or the season if the work says so.":'One move on one thread counts.');
-  // One step card. Main: the Anko touch (or Sunday planning). Project: the day's project, with its own close-out.
-  // Close-out form for any thread. Optional everywhere: one move on one thread counts.
-  const closeForm=i=>{const x=hub.threads[i];return `<p style="margin:4px 0 6px">How well do you know it now? Only an honest answer counts.</p>
-    <div class="pv-row pv-lvl" role="group" aria-label="How well do you know it">${['Recognize','Use','Fix'].map(l=>`<button aria-pressed="${pvLevel===l}" onclick="pvLevel='${l}';renderPath()">${l}</button>`).join('')}</div>
-    <label style="display:block;margin-top:12px;font-size:14px">Write the next action before you close<input class="pv-in" id="pvNext" placeholder="${escA((x.trail&&x.trail.ahead&&x.trail.ahead[0])||'The next action')}"></label>
-    <div class="pv-row"><button class="pv-btn" onclick="pvSave(${i})">Save next action</button><button class="pv-btn ghost" onclick="pvEditing=null;renderPath()">Not yet</button></div>`;};
-  const lastLine=x=>x.last?`<p class="pv-last"><b>Last:</b> ${escH(x.last)}${x.lastDate?' · '+escH(x.lastDate):''}${x.lastLevel?' · '+escH(x.lastLevel):''}</p>`:'';
-  const takeBtn=(i,ghost)=>`<button class="pv-btn${ghost?' ghost':''}" onclick="pvEditing=${i};pvLevel='';renderPath()" ${hub.threads[i].next?'':'disabled'}>Take the step</button>`;
-  // One step card. Main: the Anko touch (or Sunday planning). Project: the day's project, with its own close-out.
+  const lede=(r.rest?escH(r.rest)+'. ':'')+(d===0?"Ask Claude Chat for the week's brief, bring it to Anko planning, and adjust only what the work asks for.":'One move on one thread counts. Close it in Claude Chat and it lands here.');
+  // Last line: the newest log entry for the thread, else the older last/lastDate fields.
+  const lastLine=x=>{const e=lastLog(x.name);
+    if(e)return `<p class="pv-last"><b>Last:</b> ${escH(e.covered||'')} · ${escH(niceDate(e.date))}</p>`;
+    return x.last?`<p class="pv-last"><b>Last:</b> ${escH(x.last)}${x.lastDate?' · '+escH(x.lastDate):''}${x.lastLevel?' · '+escH(x.lastLevel):''}</p>`:'';};
+  // One step card. Main: the Anko touch (or Sunday planning). Project: the day's project.
   const stepCard=(i,main)=>{const x=hub.threads[i];
-    const ctl=pvEditing===i?closeForm(i):`<div class="pv-row">${takeBtn(i,!main)}${main?`<button class="pv-btn ghost" onclick="openPractice()">Practice</button>${peek}`:''}</div>`;
+    const ctl=main?`<div class="pv-row"><button class="pv-btn" onclick="openPractice()">Practice</button>${peek}</div>`:'';
     const k=main?(d===0?'planning move':'Anko touch · next step on the trail'):`${dayLong} project`;
-    return `<div class="pv-step${main?'':' pv-proj'}"><div class="k">${escH(x.name)} · ${k}</div><h3>${escH(x.next||'Write the next action in the Threads panel')}</h3>${lastLine(x)}${ctl}</div>`;};
-  // Side trails: the next two live threads. Closing one out is optional, never owed.
+    return `<div class="pv-step${main?'':' pv-proj'}"><div class="k">${escH(x.name)} · ${k}</div><h3>${escH(x.next||'No next action yet. Write one in Claude Chat.')}</h3>${lastLine(x)}${ctl}</div>`;};
+  // Side trails: the next two live threads. Optional, never owed.
   const sideCard=i=>{const x=hub.threads[i];
-    return `<div class="pv-card"><h4>Side trail · ${escH(x.name)}</h4><p>${escH(x.next||'No next action yet')}</p>${lastLine(x)}${pvEditing===i?closeForm(i):(x.next?`<div class="pv-row">${takeBtn(i,true)}</div>`:'')}</div>`;};
+    return `<div class="pv-card"><h4>Side trail · ${escH(x.name)}</h4><p>${escH(x.next||'No next action yet')}</p>${lastLine(x)}</div>`;};
   const cn=canNow(),stones=Math.min(cn.solved,4);
   const others=pvLive().map(([,i])=>i).filter(i=>i!==ti&&i!==pi).slice(0,2);
   const touched=pvTouched();
@@ -209,17 +223,8 @@ function renderPath(){
   <div class="pv-side">${others.map(sideCard).join('')}
     <div class="pv-card"><h4>Cairn · I can now</h4><div class="pv-cairn"><svg viewBox="0 0 72 88" aria-hidden="true">${Array.from({length:stones},(_,i)=>`<ellipse cx="36" cy="${78-i*20}" rx="${30-i*5}" ry="10" fill="currentColor" opacity="${.9-i*.12}"/>`).join('')}</svg><b>${cn.solved}</b></div>
     <p>One stone per Practice item passed from your own code. Stones never fall off.${cn.weak?` ${cn.weak} to review.`:''}</p></div></div>
-  <div class="pv-wk">${DAYS.map((n,i)=>`<span class="${i===d?'now':''}${touched.has(i)&&pvPeek==null?' t':''}" onclick="pvPeek=${i}===new Date().getDay()?null:${i};pvEditing=null;renderPath()" style="cursor:pointer" title="Preview ${n}"><b>${n}</b>${escH(pvRhythm(i).theme)}</span>`).join('')}</div>`;
+  <div class="pv-wk">${DAYS.map((n,i)=>`<span class="${i===d?'now':''}${touched.has(i)&&pvPeek==null?' t':''}" onclick="pvPeek=${i}===new Date().getDay()?null:${i};renderPath()" style="cursor:pointer" title="Preview ${n}"><b>${n}</b>${escH(pvRhythm(i).theme)}</span>`).join('')}</div>`;
   pvRO.disconnect();const s=document.getElementById('pvTrail');if(s){pvRO.observe(s);drawPathTrail();}
-}
-function pvSave(i){
-  const t=hub.threads[i],v=(document.getElementById('pvNext').value||'').trim();
-  if(!v){document.getElementById('pvNext').focus();return;}
-  if(t.trail){t.trail.done=t.trail.done||[];t.trail.ahead=t.trail.ahead||[];
-    if(t.next)t.trail.done.push(pvShort(t.next));
-    if(t.trail.ahead.length&&pvShort(v).toLowerCase()===pvShort(t.trail.ahead[0]).toLowerCase())t.trail.ahead.shift();}
-  t.last=t.next;t.lastDate=todayStr();if(pvLevel)t.lastLevel=pvLevel;t.next=v;
-  saveHub();pvEditing=null;renderThreads();renderPath();
 }
 const pvRO=new ResizeObserver(()=>drawPathTrail());
 function drawPathTrail(){
@@ -239,50 +244,70 @@ function drawPathTrail(){
   s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="${ink}" stroke-width="10" stroke-linejoin="round" opacity=".18"/>${cur?`<path d="${walked}" fill="none" stroke="${ink}" stroke-width="10" stroke-linejoin="round"/>`:''}
   ${pts.map((p,i)=>i===cur?`<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="var(--p-gold)" stroke="${ink}" stroke-width="4"/><path d="M${p[0]-5} ${p[1]-12} L${p[0]+5} ${p[1]-7} L${p[0]-5} ${p[1]-1} L${p[0]+5} ${p[1]+5} L${p[0]-5} ${p[1]+11}" fill="none" stroke="#2b1d0e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`
     :`<circle cx="${p[0]}" cy="${p[1]}" r="${i<cur?9:7}" fill="${i<cur?ink:'var(--p-bg)'}" stroke="${ink}" stroke-width="3"/>`).join('')}
-  ${pts.map(lab).join('')}<text x="${vert?W/2:24}" y="${H-6}" text-anchor="${vert?'middle':'start'}" font-family="Inter" font-size="12" fill="${ink}" opacity=".7">${N>1?'Behind you is closed. Ahead has no dates.':'Add a trail to this thread in your threads file to see the steps.'}</text></svg>`;
+  ${pts.map(lab).join('')}<text x="${vert?W/2:24}" y="${H-6}" text-anchor="${vert?'middle':'start'}" font-family="Inter" font-size="12" fill="${ink}" opacity=".7">${N>1?'Behind you is closed. Ahead has no dates.':'Ask Claude Chat to add a trail to this thread in your threads file.'}</text></svg>`;
 }
 
-// ── threads list (editing) ──
+// ── threads list (read-only) ──
 function renderThreads(){
   const el=document.getElementById('thList');
   if(!hub.threads.length){el.innerHTML='<p class="sub">No threads on this device yet. Load your threads file below.</p>';return;}
-  el.innerHTML=hub.threads.map((t,i)=>`<div class="th${t.parked?' parked':''}"><div class="n">${escH(t.name)}<small>${t.share?(isNaN(t.share)?escH(t.share):escH(t.share)+' of the split'):''}${t.parked?' · parked':''}</small></div>
-    <div class="x" contenteditable="true" role="textbox" aria-label="Next action for ${escA(t.name)}" onblur="editNext(${i},this)">${escH(t.next||'')}</div>
-    ${t.last?`<div class="l">Last: ${escH(t.last)} · ${escH(t.lastDate||'')}${t.lastLevel?' · '+escH(t.lastLevel):''}</div>`:''}</div>`).join('');
+  el.innerHTML=hub.threads.map(t=>{const e=lastLog(t.name),last=e?`Last: ${escH(e.covered||'')} · ${escH(niceDate(e.date))}`:(t.last?`Last: ${escH(t.last)} · ${escH(t.lastDate||'')}${t.lastLevel?' · '+escH(t.lastLevel):''}`:'');
+    return `<div class="th${t.parked?' parked':''}"><div class="n">${escH(t.name)}<small>${t.share?(isNaN(t.share)?escH(t.share):escH(t.share)+' of the split'):''}${t.parked?' · parked':''}</small></div>
+    <div class="x">${escH(t.next||'No next action yet')}</div>${last?`<div class="l">${last}</div>`:''}</div>`;}).join('');
 }
-function editNext(i,el){const v=el.textContent.trim();if(hub.threads[i].next!==v){hub.threads[i].next=v;saveHub();renderPath();}}
-// ── load threads (threads file or full backup; only v15_hub is read) ──
+// ── where you've been: the log ──
+let lgAll=false;
+// Only this week (since Sunday) shows by default, so the log never piles up. Earlier weeks stay in the file, one tap away.
+function weekStart(){const n=parseLD(todayStr());n.setDate(n.getDate()-n.getDay());return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+function renderLog(){
+  const el=document.getElementById('lgList'),all=hubLog(),ws=weekStart(),week=all.filter(e=>String(e.date)>=ws),older=all.length-week.length;
+  if(!all.length){el.innerHTML=`<p class="sub">${hub.threads.length?'No log in this threads file yet. The first close in Claude Chat starts it.':'Load your threads file below.'}</p>`;return;}
+  const shown=lgAll?all:week;
+  el.innerHTML=(shown.length?shown.map(e=>{const st=(Array.isArray(e.stumbles)?e.stumbles:[e.stumbles]).filter(Boolean);
+    return `<div class="lg"><div class="d">${escH(niceDate(e.date))}<small>${escH(e.thread||'')}</small></div><div class="c">${escH(e.covered||'')}</div>
+    ${st.length?`<div class="s"><b>Stumbled on:</b> ${st.map(escH).join('; ')}</div>`:''}${e.next?`<div class="nx"><b>Next:</b> ${escH(e.next)}</div>`:''}</div>`;}).join(''):'<p class="sub">Nothing logged yet this week.</p>')
+    +(older?`<div class="pv-row"><button class="pv-btn ghost" onclick="lgAll=!lgAll;renderLog()">${lgAll?'Just this week':'Show earlier weeks'}</button></div>`:'');
+}
+// ── load threads (threads file or full backup; only v15_hub is read). The one way state changes here. ──
 let pendingHub=null;
-function saveThreads(){
-  if(!hub.threads.length){setMsg('No threads to save yet.');return;}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v15_hub:hub},null,2)],{type:'application/json'}));
-  a.download='anko-v2-threads-'+todayStr()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);setMsg('Threads saved. Keep this file as your backup.');
-}
 function setMsg(m){document.getElementById('hbMsg').textContent=m;}
-function applyHub(h){localStorage.setItem('v15_hub',JSON.stringify(h));loadHub();pendingHub=null;document.getElementById('hbConfirm').innerHTML='';renderAll();setMsg('Threads loaded.');}
+function applyHub(h){localStorage.setItem('v15_hub',JSON.stringify(h));loadHub();pendingHub=null;document.getElementById('hbConfirm').innerHTML='';renderAll();
+  const fd=fileDate(hub);setMsg('Threads loaded'+(fd?' from '+niceDate(fd):'')+'.');}
+// Accepts {v15_hub:{...}} (the threads file), a full backup, or a bare hub object. Checks the shape Claude Chat writes.
+function readHub(text){
+  const d=JSON.parse(text);let h=d&&d.v15_hub!==undefined?d.v15_hub:d;
+  if(typeof h==='string')h=JSON.parse(h);
+  if(!h||!Array.isArray(h.threads))throw new Error('no threads in that file');
+  h.threads.forEach((t,i)=>{if(!t||!t.name)throw new Error('thread '+(i+1)+' has no name');});
+  if(h.log!==undefined&&!Array.isArray(h.log))throw new Error('"log" should be a list');
+  (h.log||[]).forEach((e,i)=>{if(!e||!/^\d{4}-\d{2}-\d{2}$/.test(String(e.date||'')))throw new Error('log entry '+(i+1)+' needs a date like 2026-12-08');});
+  return h;
+}
+function loadText(text){
+  try{
+    const h=readHub(text),inc=fileDate(h),cur=fileDate(hub);
+    // Only an older file asks first. A newer or same-day file just loads: the hub has no edits of its own to lose.
+    if(hub.threads.length&&inc&&cur&&inc<cur){pendingHub=h;
+      document.getElementById('hbConfirm').innerHTML=`<p class="sub" style="margin-top:12px">That file is from ${escH(niceDate(inc))}, older than the one on this device (${escH(niceDate(cur))}). Load it anyway?</p><div class="pv-row"><button class="pv-btn" onclick="applyHub(pendingHub)">Load the older file</button><button class="pv-btn ghost" onclick="pendingHub=null;this.closest('#hbConfirm').innerHTML=''">Keep this one</button></div>`;return;}
+    applyHub(h);
+  }catch(err){setMsg('Could not load: '+err.message+'.');}
+}
 function importThreads(evt){
   const file=evt.target.files[0];if(!file)return;
-  const r=new FileReader();
-  r.onload=e=>{
-    try{
-      const d=JSON.parse(e.target.result);
-      const h=typeof d.v15_hub==='string'?JSON.parse(d.v15_hub):d.v15_hub;
-      if(!h||!Array.isArray(h.threads))throw new Error('no threads in that file');
-      if(!hub.threads.length)return applyHub(h);
-      pendingHub=h;
-      document.getElementById('hbConfirm').innerHTML='<p class="sub" style="margin-top:12px">This replaces the threads on this device, including next actions you changed here.</p><div class="pv-row"><button class="pv-btn" onclick="applyHub(pendingHub)">Replace threads</button><button class="pv-btn ghost" onclick="pendingHub=null;this.closest(\'#hbConfirm\').innerHTML=\'\'">Keep mine</button></div>';
-    }catch(err){setMsg('Could not load: '+err.message+'.');}
-    evt.target.value='';
-  };
-  r.readAsText(file);
+  file.text().then(loadText);evt.target.value='';
 }
+// Drop a threads file anywhere on the page (Mac).
+addEventListener('dragover',e=>{if([...(e.dataTransfer.types||[])].includes('Files')){e.preventDefault();document.body.classList.add('drop');}});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop');});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');const f=e.dataTransfer.files[0];if(f)f.text().then(loadText);});
 function renderAll(){
   document.getElementById('hbSeason').textContent=`Season ${hub.season||1} · Nkyinkyim`;
   const ck=document.getElementById('hbCheck');ck.hidden=!hub.checkpoint;ck.textContent=hub.checkpoint?'Next checkpoint · '+hub.checkpoint:'';
+  const fd=fileDate(hub),fp=document.getElementById('hbFile');fp.hidden=!fd;fp.textContent=fd?'Threads file · '+niceDate(fd):'';
   document.getElementById('hbDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
   document.querySelector('meta[name=theme-color]').content=dark?'#1c1a12':'#efd9a6';
-  renderPath();renderThreads();
+  renderPath();renderLog();renderThreads();
 }
 loadHub();renderAll();
 // A new day while the app stays open: refresh when it comes back to the front.
