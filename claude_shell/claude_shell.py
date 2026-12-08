@@ -20,10 +20,12 @@ from datetime import datetime
 import anthropic
 from dotenv import load_dotenv  # pip install python-dotenv
 
-load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+load_dotenv(
+    dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
+)
 
 SESSION_LOG = "session_log.txt"
-MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5") 
+MODEL = os.getenv("CLAUDE_MODEL", "claude-haiku-5-5")
 
 
 def get_client():
@@ -108,19 +110,23 @@ class ClaudeShell:
                     url = getattr(c, "url", None)
                     if url and url not in seen_urls:
                         seen_urls.add(url)
-                        citations.append({
-                            "title": getattr(c, "title", url),
-                            "url": url,
-                        })
+                        citations.append(
+                            {
+                                "title": getattr(c, "title", url),
+                                "url": url,
+                            }
+                        )
             elif block_type == "web_search_tool_result":
                 for result in getattr(block, "content", None) or []:
                     url = getattr(result, "url", None)
                     if url and url not in seen_urls:
                         seen_urls.add(url)
-                        citations.append({
-                            "title": getattr(result, "title", url),
-                            "url": url,
-                        })
+                        citations.append(
+                            {
+                                "title": getattr(result, "title", url),
+                                "url": url,
+                            }
+                        )
 
         summary_text = "\n".join(text_parts)
         self.history.append({"role": "assistant", "content": summary_text})
@@ -199,6 +205,7 @@ def print_response(text):
 
 
 # ── Main loop (still the v0.4 behavior until you swap pieces in) ──
+
 
 def run():
     print("── Claude Shell v0.5 ──────────────────────────")
