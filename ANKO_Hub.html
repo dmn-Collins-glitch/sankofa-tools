@@ -94,7 +94,7 @@ body.drop .hb{outline:3px dashed var(--p-gold);outline-offset:-8px}
 
   <section class="hb-sec" aria-labelledby="lgH">
     <h4 id="lgH">Where you've been</h4>
-    <p class="sub">The touch log from your threads file, newest first. Claude Chat adds to it when you close a session.</p>
+    <p class="sub">This week's touches, since Sunday, newest first. Claude Chat adds one line set each time you close a session.</p>
     <div id="lgList"></div>
   </section>
 
@@ -201,7 +201,7 @@ function renderPath(){
   }
   const ti=pvMainIndex(d),t=hub.threads[ti],pi=pvProjectIndex(d,ti);
   const head=r.theme?`${dayLong}. ${escH(r.theme)}.`:`${dayLong}.`;
-  const lede=(r.rest?escH(r.rest)+'. ':'')+(d===0?"Bring the threads file to Anko planning. Read the log, check each thread's next action, and shift the split or the season if the work says so.":'One move on one thread counts. Close it in Claude Chat and it lands here.');
+  const lede=(r.rest?escH(r.rest)+'. ':'')+(d===0?"Ask Claude Chat for the week's brief, bring it to Anko planning, and adjust only what the work asks for.":'One move on one thread counts. Close it in Claude Chat and it lands here.');
   // Last line: the newest log entry for the thread, else the older last/lastDate fields.
   const lastLine=x=>{const e=lastLog(x.name);
     if(e)return `<p class="pv-last"><b>Last:</b> ${escH(e.covered||'')} · ${escH(niceDate(e.date))}</p>`;
@@ -257,14 +257,16 @@ function renderThreads(){
 }
 // ── where you've been: the log ──
 let lgAll=false;
+// Only this week (since Sunday) shows by default, so the log never piles up. Earlier weeks stay in the file, one tap away.
+function weekStart(){const n=parseLD(todayStr());n.setDate(n.getDate()-n.getDay());return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
 function renderLog(){
-  const el=document.getElementById('lgList'),all=hubLog();
+  const el=document.getElementById('lgList'),all=hubLog(),ws=weekStart(),week=all.filter(e=>String(e.date)>=ws),older=all.length-week.length;
   if(!all.length){el.innerHTML=`<p class="sub">${hub.threads.length?'No log in this threads file yet. The first close in Claude Chat starts it.':'Load your threads file below.'}</p>`;return;}
-  const shown=lgAll?all:all.slice(0,5);
-  el.innerHTML=shown.map(e=>{const st=(Array.isArray(e.stumbles)?e.stumbles:[e.stumbles]).filter(Boolean);
+  const shown=lgAll?all:week;
+  el.innerHTML=(shown.length?shown.map(e=>{const st=(Array.isArray(e.stumbles)?e.stumbles:[e.stumbles]).filter(Boolean);
     return `<div class="lg"><div class="d">${escH(niceDate(e.date))}<small>${escH(e.thread||'')}</small></div><div class="c">${escH(e.covered||'')}</div>
-    ${st.length?`<div class="s"><b>Stumbled on:</b> ${st.map(escH).join('; ')}</div>`:''}${e.next?`<div class="nx"><b>Next:</b> ${escH(e.next)}</div>`:''}</div>`;}).join('')
-    +(all.length>5?`<div class="pv-row"><button class="pv-btn ghost" onclick="lgAll=!lgAll;renderLog()">${lgAll?'Show recent':'Show the whole log'}</button></div>`:'');
+    ${st.length?`<div class="s"><b>Stumbled on:</b> ${st.map(escH).join('; ')}</div>`:''}${e.next?`<div class="nx"><b>Next:</b> ${escH(e.next)}</div>`:''}</div>`;}).join(''):'<p class="sub">Nothing logged yet this week.</p>')
+    +(older?`<div class="pv-row"><button class="pv-btn ghost" onclick="lgAll=!lgAll;renderLog()">${lgAll?'Just this week':'Show earlier weeks'}</button></div>`:'');
 }
 // ── load threads (threads file or full backup; only v15_hub is read). The one way state changes here. ──
 let pendingHub=null;
