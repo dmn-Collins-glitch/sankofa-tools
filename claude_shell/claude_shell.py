@@ -128,7 +128,7 @@ class ClaudeShell:
                             }
                         )
 
-        summary_text = "\n".join(text_parts)
+        summary_text = "".join(text_parts)
         self.history.append({"role": "assistant", "content": summary_text})
         return summary_text, citations, None
 
