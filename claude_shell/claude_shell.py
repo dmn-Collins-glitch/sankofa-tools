@@ -97,6 +97,7 @@ class ClaudeShell:
         except anthropic.APIError as e:
             self.history.pop()
             return None, [], str(e)
+
         if response.stop_reason == "max_tokens":
             self.history.pop()
             return None, [], "Response cut off: hit max_tokens before finishing."
