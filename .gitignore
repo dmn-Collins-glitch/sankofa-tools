@@ -7,3 +7,4 @@ session_history_*.json
 *.bak
 .venv/
 Claude outputs/
+session_log.txt
