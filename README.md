@@ -19,6 +19,8 @@ You'll start empty. Your data stays on your device and is never sent to this rep
 
 **Claude Shell** (`claude_shell/`) is a Python command-line wrapper around the Claude API. I'm reading it line by line, breaking it on purpose and explaining it back.
 
+**EvalKit** (`evalkit/`) is v0 of the human-judgment layer: I grade my own Claude Shell turns by hand. `python evalkit/evalkit.py grade <log file>` shows each logged turn and asks three pass/fail questions (did it answer what I asked, is it correct, is it the right size for a terminal) plus an optional note. `python evalkit/evalkit.py summary` gives the pass rate for each one and lists the notes. Standard library only. My real log and my judgments stay on my machine and are gitignored; `evalkit/sample_log.txt` is made-up data to try it on.
+
 **Sunday scan** (`snkf_protocol/`) runs once a week before planning. Claude searches a few sources, each tied to a live thread, and says whether anything changes that thread's next action. I accept or override every call before it counts.
 
 **Transfer** (`Sankofa_Transfer.html`) moves data between a local copy and the hosted app. The API key is left out on purpose.
