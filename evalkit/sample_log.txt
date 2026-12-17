@@ -1,0 +1,9 @@
+[2026-01-05 09:00:01] You: what does a python list comprehension do
+[2026-01-05 09:00:01] Claude: It builds a new list in one line by looping over an iterable.
+
+For example, [x * 2 for x in range(3)] gives [0, 2, 4].
+[2026-01-05 09:01:12] You: how many bits in a byte
+[2026-01-05 09:01:12] Claude: There are **8 bits** in a byte.
+[2026-01-05 09:02:30] ERROR: Error code: 529 - overloaded
+[2026-01-05 09:03:45] You: name one AWS storage service
+[2026-01-05 09:03:45] Claude: Amazon S3 is AWS's object storage service.

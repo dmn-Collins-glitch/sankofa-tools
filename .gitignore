@@ -8,3 +8,4 @@ session_history_*.json
 .venv/
 Claude outputs/
 session_log.txt
+evalkit/judgments.jsonl
