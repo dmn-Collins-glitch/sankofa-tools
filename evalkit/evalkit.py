@@ -24,7 +24,7 @@ CRITERIA = {
     "answered": "Did it address what I actually asked?",
     "correct": "Is everything in it right, as far as I know or can check?",
     "right_size": "Is the length right for a terminal (fits the window without scrolling back)?",
-    "clean": "Does it read clean in a terminal (no raw ##, **, tables or ---, no broken characters)?",
+    "clean": "Does it read clean in a terminal (no raw ##, **, tables or ---; emoji are fine)?",
 }
 
 # One logged line: [2026-12-15 03:55:20] You: some text
