@@ -1,0 +1,3 @@
+# Python tools (claude_shell, evalkit, snkf_protocol). The HTML tools need nothing.
+anthropic==2.16.0
+python-dotenv==1.2.4

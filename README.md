@@ -53,6 +53,16 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000/ANKO_Hub.html`.
 
+The Python tools (Claude Shell, EvalKit, the Sunday scan) run in a virtual environment:
+
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+After that, `source .venv/bin/activate` is all a new terminal needs. VS Code does it for you once `.venv` is picked as the interpreter.
+
 To move your data from a local copy to the hosted app, open `Sankofa_Transfer.html` on both and follow its three steps. Only Sankofa data moves, and the API key is left out on purpose.
 
 ## Status
