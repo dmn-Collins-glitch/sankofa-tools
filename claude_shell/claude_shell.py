@@ -44,6 +44,15 @@ class ClaudeShell:
         self.log_path = log_path
 
     # ── UNCHANGED from v0.4 ───────────────────────────────
+    def _build_kwargs(self):
+        kwargs = {
+            "model": MODEL,
+            "max_tokens": 1024,
+            "messages": self.history,
+        }
+        if self.system_prompt:
+            kwargs["system"] = self.system_prompt
+        return kwargs
 
     def ask(self, user_input):
         """
@@ -54,15 +63,7 @@ class ClaudeShell:
             On success: (text, None). On API failure: (None, error string).
         """
         self.history.append({"role": "user", "content": user_input})
-
-        kwargs = {
-            "model": MODEL,
-            "max_tokens": 1024,
-            "messages": self.history,
-        }
-        if self.system_prompt:
-            kwargs["system"] = self.system_prompt
-
+        kwargs = self._build_kwargs()
         try:
             response = self.client.messages.create(**kwargs)
         except anthropic.APIError as e:
