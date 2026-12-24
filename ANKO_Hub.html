@@ -106,12 +106,12 @@ body.drop .hb{outline:3px dashed var(--p-gold);outline-offset:-8px}
 
   <section class="hb-sec" aria-labelledby="ldH">
     <h4 id="ldH">Threads file</h4>
-    <p class="sub">The hub only shows your threads file; it never edits it. When Claude Chat gives you a new one, save it over the old file, then load it here on each device you use. On a Mac you can also drop the file onto this page.</p>
+    <p class="sub">The hub only shows your threads file; it never edits it. When Claude Chat gives you a new one, save it over the old file, then load it here on each device you use. On a Mac you can also drop the file onto this page. Practice results don't travel in this file: <a href="Sankofa_Transfer.html" style="color:inherit">Combine devices</a> carries them, and your threads with them.</p>
     <label class="hb-file">Load threads file<input type="file" accept=".json,application/json" onchange="importThreads(event)"></label><span class="hb-msg" id="hbMsg" role="status"></span>
     <div id="hbConfirm"></div>
   </section>
 
-  <footer class="hb-foot"><a href="AaE_Dashboard.html">v1 Dashboard: log, drills panel, backup</a><a href="Sankofa_Transfer.html">Transfer</a><a href="AaE_Drill_Engine.html">v1 Drill Engine</a><a href="AaE_Plan.html">v1 Plan</a></footer>
+  <footer class="hb-foot"><a href="AaE_Dashboard.html">v1 Dashboard: log, drills panel, backup</a><a href="Sankofa_Transfer.html">Combine devices</a><a href="AaE_Drill_Engine.html">v1 Drill Engine</a><a href="AaE_Plan.html">v1 Plan</a></footer>
 </div>
 <script>
 // ── shared helpers (same behaviour as the Dashboard) ──
@@ -275,7 +275,8 @@ function applyHub(h){localStorage.setItem('v15_hub',JSON.stringify(h));loadHub()
   const fd=fileDate(hub);setMsg('Threads loaded'+(fd?' from '+niceDate(fd):'')+'.');}
 // Accepts {v15_hub:{...}} (the threads file), a full backup, or a bare hub object. Checks the shape Claude Chat writes.
 function readHub(text){
-  const d=JSON.parse(text);let h=d&&d.v15_hub!==undefined?d.v15_hub:d;
+  const d=JSON.parse(text);if(d&&d.app==='sankofa-transfer')throw new Error('that file is from Combine devices, so load it on that page');
+  let h=d&&d.v15_hub!==undefined?d.v15_hub:d;
   if(typeof h==='string')h=JSON.parse(h);
   if(!h||!Array.isArray(h.threads))throw new Error('no threads in that file');
   h.threads.forEach((t,i)=>{if(!t||!t.name)throw new Error('thread '+(i+1)+' has no name');});
@@ -310,6 +311,8 @@ function renderAll(){
   renderPath();renderLog();renderThreads();
 }
 loadHub();renderAll();
+// Coming back with the Back button: show what changed on the other page.
+addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 // A new day while the app stays open: refresh when it comes back to the front.
 let shownDay=todayStr();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayStr()!==shownDay){shownDay=todayStr();pvPeek=null;renderAll();}});

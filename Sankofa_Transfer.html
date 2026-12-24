@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0E0B14"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png">
-<title>ANKO · Move your data</title>
+<title>ANKO · Combine devices</title>
 <style>
 body{margin:0;background:#0E0B14;color:#E8DFC8;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:640px;margin:auto;padding:32px 20px 60px}
@@ -9,30 +9,33 @@ h1{font:700 30px Georgia,serif;color:#C9982E;margin:8px 0 6px}
 p{color:#BDB3A0;margin:8px 0}
 .card{border:1.5px solid #3A2E4A;border-radius:16px;padding:18px;margin:18px 0;background:#16111F}
 h2{font-size:18px;margin:0 0 6px;color:#F3EAD3}
-button,label.btn{display:inline-block;min-height:48px;padding:12px 18px;border-radius:12px;border:1.5px solid #C9982E;background:#C9982E;color:#0E0B14;font:600 15px inherit;cursor:pointer}
+button,label.btn{box-sizing:border-box;margin:4px 4px 4px 0;display:inline-block;min-height:48px;padding:12px 18px;border-radius:12px;border:1.5px solid #C9982E;background:#C9982E;color:#0E0B14;font:600 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer}
 button.ghost{background:transparent;color:#F3D78A}
-input[type=file]{display:none}
+a{color:#F3D78A}
+[hidden]{display:none!important}
+label.btn{position:relative;white-space:nowrap}
+input[type=file]{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0}
+label.btn:focus-within{outline:3px solid #F3D78A;outline-offset:2px}
 .msg{margin-top:10px;font-size:14px;color:#F3D78A;white-space:pre-line}
-.list{font:13px ui-monospace,Menlo,monospace;color:#9E93B5;margin-top:8px}
 </style></head>
 <body><main>
-<p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8F7BB8">ANKO · one-time move</p>
-<h1>Move your data</h1>
-<p>Moves your hub threads, sessions and Drill Engine progress from one address to another, such as from <b>localhost</b> to the installed app. Only ANKO data moves. Your API key never goes into the file, and nothing from other apps on the same address (like Field Ops) is touched.</p>
+<p style="font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8F7BB8">ANKO · two devices, one record</p>
+<h1>Combine your devices</h1>
+<p>Carries your practice results and threads from one device to another, such as from the MacBook to the iPhone. Loading a file <b>combines</b> it with what's already there, so nothing you passed on either device is lost. Loading the same file twice changes nothing.</p>
+<p>Your API key never goes into the file, and nothing from other apps on the same address (like Field Ops) is touched.</p>
 
-<div class="card"><h2>1. On the old address: save</h2>
+<div class="card"><h2>1. On the device you practiced on: send</h2>
 <p id="found">Checking…</p>
-<button id="save">Save my ANKO data</button>
-<div class="msg" id="saveMsg"></div></div>
+<button id="share" hidden>Send to my other device</button> <button id="save">Save as a file</button>
+<div class="msg" id="saveMsg" role="status"></div></div>
 
-<div class="card"><h2>2. On the new address: load</h2>
-<p>Open this same page on the new address, then pick the file you saved.</p>
-<label class="btn" for="file">Choose the saved file</label><input id="file" type="file" accept=".json,application/json">
-<div class="msg" id="loadMsg"></div>
-<div id="confirm" hidden><p id="preview"></p><button id="apply">Replace this address’s ANKO data</button> <button class="ghost" id="cancel">Cancel</button></div></div>
+<div class="card"><h2>2. On the other device: load</h2>
+<p>Open this same page there and pick the file. It combines right away.</p>
+<label class="btn">Choose the file<input id="file" type="file" accept=".json,application/json"></label>
+<div class="msg" id="loadMsg" role="status"></div></div>
 
-<div class="card"><h2>3. Last step, by hand</h2>
-<p>Open the Drill Engine on the new address and enter your API key once. It stays on that device only.</p></div>
+<p>Practiced on both? Do it once in each direction and they match. On a brand new device, enter your API key once in the Drill Engine; it stays on that device only.</p>
+<p><a href="ANKO_Hub.html">Hub</a> · <a href="ANKO_Practice.html">Practice</a></p>
 </main>
 <script>
 'use strict';
@@ -41,23 +44,88 @@ const mine=()=>Object.keys(localStorage).filter(OK).sort();
 const $=id=>document.getElementById(id);
 function refresh(){const k=mine();$('found').textContent=k.length?k.length+' ANKO items found on '+location.host+'.':'No ANKO data on '+location.host+' yet.';}
 refresh();
-$('save').onclick=()=>{const data={};mine().forEach(k=>data[k]=localStorage.getItem(k));
- if(!Object.keys(data).length){$('saveMsg').textContent='Nothing to save here.';return;}
- const doc={app:'sankofa-transfer',v:1,from:location.host,exported:new Date().toISOString(),data};
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,1)],{type:'application/json'}));
- a.download='sankofa-transfer-'+new Date().toISOString().slice(0,10)+'.json';a.click();
- $('saveMsg').textContent=Object.keys(data).length+' items saved to your Downloads. API key left out on purpose.';};
-let pending=null;
-$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;
- try{const doc=JSON.parse(await f.text());if(doc.app!=='sankofa-transfer'||!doc.data)throw Error('This isn’t an ANKO transfer file.');
-  const keys=Object.keys(doc.data).filter(OK),skipped=Object.keys(doc.data).length-keys.length;
-  if(!keys.length)throw Error('No ANKO data in this file.');
-  pending={doc,keys};$('loadMsg').textContent='';
-  $('preview').textContent=keys.length+' items from '+doc.from+', saved '+String(doc.exported).slice(0,10)+(skipped?' ('+skipped+' unrelated items ignored)':'')+'. This replaces any ANKO data already on '+location.host+'.';
-  $('confirm').hidden=false;}
- catch(e){$('loadMsg').textContent=e.message;$('confirm').hidden=true;}};
-$('apply').onclick=()=>{if(!pending)return;pending.keys.forEach(k=>localStorage.setItem(k,pending.doc.data[k]));
- $('confirm').hidden=true;$('loadMsg').textContent=pending.keys.length+' items loaded. Open the Dashboard to check.';pending=null;refresh();};
-$('cancel').onclick=()=>{pending=null;$('confirm').hidden=true;};
+function makeFile(){const data={};mine().forEach(k=>data[k]=localStorage.getItem(k));
+ if(!Object.keys(data).length)return null;
+ const now=new Date(),day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ return new File([JSON.stringify({app:'sankofa-transfer',v:1,from:location.host,exported:now.toISOString(),data},null,1)],'sankofa-transfer-'+day+'.json',{type:'application/json'});}
+// The share sheet (AirDrop) shows only where the browser can share a .json file, such as Safari. Saving always works.
+try{if(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'application/json'})]})){$('share').hidden=false;$('save').className='ghost';}}catch(e){}
+$('share').onclick=async()=>{const f=makeFile();if(!f){$('saveMsg').textContent='Nothing to send from here.';return;}
+ try{await navigator.share({files:[f]});$('saveMsg').textContent='Sent. Now load it on the other device. API key left out on purpose.';}
+ catch(e){if(e.name!=='AbortError')$('saveMsg').textContent='Sharing didn’t work here. Use Save as a file.';}};
+$('save').onclick=()=>{const f=makeFile();if(!f){$('saveMsg').textContent='Nothing to save here.';return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+ $('saveMsg').textContent='Saved as '+f.name+'. API key left out on purpose.';};
+
+// ── combining ──
+const parse=t=>{try{return JSON.parse(t);}catch(e){return null;}};
+const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+const dayStart=d=>{const[y,m,n]=String(d).split('-').map(Number);return new Date(y,m-1,n).getTime()||0;};
+// Practice results (de_cs), shared by Practice and the v1 Drill Engine. Rules, for a = this device and b = the file:
+//   passed on either is passed; a miss or a parked item clears only if it was passed since; counts take the larger one,
+//   never the sum, so loading a file twice changes nothing; half-written answers here are never overwritten.
+function mergePractice(a,b){
+ const m={...b,...a},F=f=>[obj(a[f]),obj(b[f])];
+ const join=(f,pick)=>{const[x,y]=F(f),o={...y,...x};Object.keys(o).forEach(k=>{if(k in x&&k in y)o[k]=pick(x[k],y[k],k);});return m[f]=o;};
+ const big=(x,y)=>Math.max(+x||0,+y||0),sdA=obj(a.sd),sdB=obj(b.sd);
+ join('solved',(x,y,k)=>(sdB[k]||Infinity)<(sdA[k]||Infinity)?y:x); // keep the first passing answer
+ join('sd',(x,y)=>Math.min(+x||Infinity,+y||Infinity));
+ join('rev',big);join('att',big);
+ join('tag',(x,y)=>({p:big(x.p,y.p),f:big(x.f,y.f)}));
+ join('late',(x,y)=>x<y?x:y);
+ join('conf',(x,y)=>String(y.d)>String(x.d)?y:x);
+ // Older misses carry only a date, so a pass counts as "since" only from the next day. Newer ones carry the time (at).
+ const passedSince=(k,v)=>(m.rev[k]||0)>(v.at||dayStart(v.d)+864e5);
+ const missAt=v=>v.at||dayStart(v.d);
+ join('back',(x,y)=>missAt(y)>missAt(x)?y:x);
+ Object.keys(m.back).forEach(k=>{if(passedSince(k,m.back[k]))delete m.back[k];});
+ join('park',(x,y)=>x<y?x:y);
+ Object.keys(m.park).forEach(k=>{if(m.solved[k]!=null)delete m.park[k];}); // only unpassed items can be parked
+ const[dA,dB]=F('draft');m.draft={...dA};
+ Object.keys(dB).forEach(k=>{if(!(k in dA)&&obj(a.solved)[k]==null)m.draft[k]=dB[k];});
+ if(a.seed||b.seed)m.seed=big(a.seed,b.seed);
+ if(a.tok||b.tok){const[x,y]=F('tok');m.tok={i:big(x.i,y.i),o:big(x.o,y.o)};}
+ return m;}
+// Threads: Claude Chat is the only writer, so the newer file wins whole. Same day: the one with more log entries.
+const hubOK=h=>!!h&&Array.isArray(h.threads)&&h.threads.length>0;
+const hubLog=h=>Array.isArray(h.log)?h.log:[];
+const hubDate=h=>String(h.updated||hubLog(h).map(e=>e&&e.date).filter(Boolean).sort().pop()||'');
+function newerHub(a,b){if(!hubOK(b))return false;if(!hubOK(a))return true;
+ const x=hubDate(a),y=hubDate(b);return y!==x?y>x:hubLog(b).length>hubLog(a).length;}
+// v1 sessions feed the hub's touched days: keep every session from both.
+function mergeSessions(a,b){const seen=new Set();
+ return[...a,...b].filter(s=>{if(!s||!s.date)return false;const k=s.id!=null?'id'+s.id:JSON.stringify(s);return!seen.has(k)&&seen.add(k);})
+  .sort((x,y)=>String(y.date).localeCompare(String(x.date))||(y.id||0)-(x.id||0));}
+const blank=v=>v==null||['','[]','{}','null'].includes(v);
+
+// Works everything out first and returns only what changes, so a bad file changes nothing.
+function combine(data){
+ const out={},said=[];
+ Object.keys(data).filter(OK).forEach(k=>{
+  const inc=data[k],old=localStorage.getItem(k);
+  if(typeof inc!=='string'||blank(inc))return;
+  if(k==='de_cs'){
+   const b=parse(inc);if(!b||typeof b!=='object'||Array.isArray(b))throw Error('The practice results in this file can’t be read. Nothing was changed.');
+   const a=obj(parse(old)),m=mergePractice(a,b);out[k]=JSON.stringify(m);
+   const names=Object.fromEntries([...(Array.isArray(b.list)?b.list:[]),...(Array.isArray(a.list)?a.list:[])]);
+   const fresh=Object.keys(m.solved).filter(i=>obj(a.solved)[i]==null).map(i=>names[i]||i);
+   said.push(fresh.length?'New here from practice:\n'+fresh.map(n=>'· '+n).join('\n'):'Practice: everything passed in that file was already here.');
+  }else if(k==='v15_hub'){
+   if(newerHub(parse(old),parse(inc))){out[k]=inc;said.push('Threads: updated to the file’s, from '+(hubDate(parse(inc))||'an undated file')+'.');}
+   else said.push('Threads: kept the ones here, already as new.');
+  }else if(k==='v9d_sessions'){
+   const b=parse(inc),a=parse(old);if(Array.isArray(b))out[k]=JSON.stringify(mergeSessions(Array.isArray(a)?a:[],b));
+  }else if(blank(old))out[k]=inc; // settings and v1 records: fill in what's missing, never replace
+ });
+ return{out,said};}
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;
+ try{const doc=parse(await f.text());if(!doc||doc.app!=='sankofa-transfer'||!doc.data||typeof doc.data!=='object')
+   throw Error(doc&&(doc.v15_hub||doc.threads)?'That’s a threads file. Load it on the hub.':'This isn’t a file from this page.');
+  if(!Object.keys(doc.data).some(OK))throw Error('No ANKO data in this file.');
+  const{out,said}=combine(doc.data);
+  Object.keys(out).forEach(k=>localStorage.setItem(k,out[k]));
+  $('loadMsg').textContent=['Combined.',...said].join('\n');refresh();}
+ catch(e){$('loadMsg').textContent=e.message;}
+ $('file').value='';};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

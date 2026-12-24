@@ -23,7 +23,7 @@ You'll start empty. Your data stays on your device and is never sent to this rep
 
 **Sunday scan** (`snkf_protocol/`) runs once a week before planning. Claude searches a few sources, each tied to a live thread, and says whether anything changes that thread's next action. I accept or override every call before it counts.
 
-**Transfer** (`Sankofa_Transfer.html`) moves data between a local copy and the hosted app. The API key is left out on purpose.
+**Combine devices** (`Sankofa_Transfer.html`) carries practice results and threads from one device to another in a single file. Loading it combines both devices instead of replacing one: anything passed on either stays passed, and the newer threads win. The API key is left out on purpose.
 
 **Preflight** (`preflight.sh`) is a read-only hygiene check to run before an editing session.
 
@@ -63,7 +63,7 @@ pip install -r requirements.txt
 
 After that, `source .venv/bin/activate` is all a new terminal needs. VS Code does it for you once `.venv` is picked as the interpreter.
 
-To move your data from a local copy to the hosted app, open `Sankofa_Transfer.html` on both and follow its three steps. Only Sankofa data moves, and the API key is left out on purpose.
+To move your data from a local copy to the hosted app, open `Sankofa_Transfer.html` on both and follow its two steps. Only Sankofa data moves, and the API key is left out on purpose.
 
 ## Status
 
