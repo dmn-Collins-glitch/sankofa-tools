@@ -153,27 +153,7 @@ class ClaudeShell:
 
     def ask_stream(self, user_input):
         """
-        Like ask(), but prints text as it arrives instead of all at once.
-
-        Must keep the same contract as ask(): return (full_text, error).
-
-        TODO 1: append the user turn to self.history (same as ask()).
-        TODO 2: build kwargs the same way ask() does (model, max_tokens,
-                messages, optional system).
-        TODO 3: open a streaming call with a `with` block:
-                    with self.client.messages.stream(**kwargs) as stream:
-                and loop over stream.text_stream. For each chunk: print it
-                with end="" and flush=True, and collect it in a list.
-        TODO 4: after the loop, join the chunks into full_text, print a
-                newline, append the assistant turn to self.history, and
-                return (full_text, None).
-        TODO 5: wrap the whole thing in try/except anthropic.APIError.
-                On failure, roll back the user turn exactly like ask() does,
-                and return (None, str(e)).
-
-        Question to answer before you run it: if the connection drops halfway
-        through a response, what is in your chunk list, and should any of it
-        be written to history?
+        Send user_input to Claude and stream the reply as it arrives. Returns the full text, and None, or None and an error message if the API call fails, and rolls back the user turn.
         """
         self.history.append({"role": "user", "content": user_input})
         kwargs = self._build_kwargs()
