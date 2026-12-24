@@ -175,7 +175,18 @@ class ClaudeShell:
         through a response, what is in your chunk list, and should any of it
         be written to history?
         """
-        raise NotImplementedError("ask_stream: fill in TODOs 1-5")
+        self.history.append({"role": "user", "content": user_input})
+        kwargs = self._build_kwargs()
+        chunks = []
+        with self.client.messages.stream(**kwargs) as stream:
+            for text in stream.text_stream:
+                print(text, end="", flush=True)
+                chunks.append(text)
+
+        full_text = "".join(chunks)
+        print()
+        self.history.append({"role": "assistant", "content": full_text})
+        return full_text, None
 
     def export_json(self, path):
         """
@@ -189,7 +200,6 @@ class ClaudeShell:
                 best-effort pattern as log_turn(). Return True or False
                 so the caller knows whether it worked.
         """
-        raise NotImplementedError("export_json: fill in TODOs 1-3")
 
 
 def parse_args():
@@ -238,12 +248,13 @@ def run():
         #   print("\nClaude: ", end="")
         #   response, error = shell.ask_stream(user_input)
         # and skip print_response() since the text already printed live.
-        response, error = shell.ask(user_input)
+        print("\nClaude: ", end="")
+        response, error = shell.ask_stream(user_input)
         if error:
             print(f"\n[API error — turn not saved to history]: {error}\n")
             shell.log_turn(user_input, error=error)
             continue
-        print_response(response)
+
         shell.log_turn(user_input, response_text=response)
 
     # TODO (after export_json works): if args.export, call
