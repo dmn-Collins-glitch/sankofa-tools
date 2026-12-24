@@ -178,10 +178,14 @@ class ClaudeShell:
         self.history.append({"role": "user", "content": user_input})
         kwargs = self._build_kwargs()
         chunks = []
-        with self.client.messages.stream(**kwargs) as stream:
-            for text in stream.text_stream:
-                print(text, end="", flush=True)
-                chunks.append(text)
+        try:
+            with self.client.messages.stream(**kwargs) as stream:
+                for text in stream.text_stream:
+                    print(text, end="", flush=True)
+                    chunks.append(text)
+        except anthropic.APIError as e:
+            self.history.pop()  # roll back the user turn
+            return None, str(e)
 
         full_text = "".join(chunks)
         print()
