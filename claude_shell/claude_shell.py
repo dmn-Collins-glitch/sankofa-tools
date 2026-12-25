@@ -47,7 +47,7 @@ class ClaudeShell:
     def _build_kwargs(self):
         kwargs = {
             "model": MODEL,
-            "max_tokens": 1024,
+            "max_tokens": 4096,
             "messages": self.history,
         }
         if self.system_prompt:
@@ -163,10 +163,13 @@ class ClaudeShell:
                 for text in stream.text_stream:
                     print(text, end="", flush=True)
                     chunks.append(text)
+                final = stream.get_final_message()
         except anthropic.APIError as e:
             self.history.pop()  # roll back the user turn
             return None, str(e)
-
+        if final.stop_reason == "max_tokens":
+            self.history.pop()
+            return None, "Response cut off: hit max_tokens before finishing."
         full_text = "".join(chunks)
         print()
         self.history.append({"role": "assistant", "content": full_text})
