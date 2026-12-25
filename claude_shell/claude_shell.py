@@ -194,7 +194,9 @@ def parse_args():
     TODO 4: add --no-stream (flag, action="store_true"): fall back to ask().
     TODO 5: return parser.parse_args()
     """
-    raise NotImplementedError("parse_args: fill in TODOs 1-5")
+    parser = argparse.ArgumentParser(description="chat with Claude in the terminal")
+    parser.add_argument("--system", default=None, help="system prompt text")
+    return parser.parse_args()
 
 
 def print_response(text):
@@ -210,9 +212,8 @@ def run():
     print("Type your message. 'quit' or Ctrl+C to exit.")
     print("───────────────────────────────────────────────\n")
 
-    # TODO (after parse_args works): args = parse_args()
-    #   shell = ClaudeShell(system_prompt=args.system)
-    shell = ClaudeShell()
+    args = parse_args()
+    shell = ClaudeShell(system_prompt=args.system)
 
     while True:
         try:
