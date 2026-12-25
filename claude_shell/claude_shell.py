@@ -43,7 +43,6 @@ class ClaudeShell:
         self.system_prompt = system_prompt
         self.log_path = log_path
 
-    # ── UNCHANGED from v0.4 ───────────────────────────────
     def _build_kwargs(self):
         kwargs = {
             "model": MODEL,
@@ -69,7 +68,9 @@ class ClaudeShell:
         except anthropic.APIError as e:
             self.history.pop()
             return None, str(e)
-
+        if response.stop_reason == "max_tokens":
+            self.history.pop()
+            return None, "Response cut off: hit max_tokens before finishing."
         response_text = "".join(b.text for b in response.content if b.type == "text")
         self.history.append({"role": "assistant", "content": response_text})
         return response_text, None
@@ -149,8 +150,6 @@ class ClaudeShell:
         except OSError as e:
             print(f"[Warning: could not write to session log — {e}]")
 
-    # ── NEW: YOU WRITE THESE ──────────────────────────────
-
     def ask_stream(self, user_input):
         """
         Send user_input to Claude and stream the reply as it arrives. Returns the full text, and None, or None and an error message if the API call fails, and rolls back the user turn.
@@ -204,6 +203,9 @@ def parse_args():
     parser.add_argument(
         "--export", default=None, help="path to save the session as JSON"
     )
+    parser.add_argument(
+        "--no-stream", action="store_true", help="print the reply all at once"
+    )
     return parser.parse_args()
 
 
@@ -212,7 +214,7 @@ def print_response(text):
     print(f"\nClaude: {text}\n")
 
 
-# ── Main loop (still the v0.4 behavior until you swap pieces in) ──
+# ── Main loop ──
 
 
 def run():
@@ -236,9 +238,13 @@ def run():
         if user_input.lower() in ("quit", "exit", "q"):
             print("Exiting.")
             break
-
-        print("\nClaude: ", end="")
-        response, error = shell.ask_stream(user_input)
+        if args.no_stream:
+            response, error = shell.ask(user_input)
+            if not error:
+                print_response(response)
+        else:
+            print("\nClaude: ", end="")
+            response, error = shell.ask_stream(user_input)
         if error:
             print(f"\n[API error — turn not saved to history]: {error}\n")
             shell.log_turn(user_input, error=error)
@@ -249,8 +255,6 @@ def run():
     if args.export:
         if shell.export_json(args.export):
             print(f"Saved to {args.export}")
-
-    #   shell.export_json(args.export) and report whether it succeeded.
 
 
 if __name__ == "__main__":
