@@ -1,15 +1,15 @@
 """
 claude_shell.py — Sankofa Tools
-Claude Shell v0.5 (skeleton toward v1.0)
+Claude Shell v1.0
 
 Build log:
   v0.1 — M2: functions, basic API call, terminal loop
   v0.2 — M3+M4: conversation history (list of dicts), .env loading, session log
   v0.3 — M5: error handling around client.messages.create(), (text, error) contract
   v0.4 — M6: ClaudeShell class — ask(), ask_with_search(), log_turn()
-  v0.5 — M7 skeleton: ask_stream(), export_json(), parse_args() are stubs to fill in.
-         The file runs as-is; nothing new is wired into run() until you swap it in.
-  v1.0 — streaming + configurable system prompt + JSON export + README
+  v0.5 — M7 skeleton: stubs for ask_stream(), export_json(), parse_args()
+  v1.0 — streaming replies, --system, --export and --no-stream flags,
+         cut-off replies caught, README
 """
 
 import argparse
@@ -218,11 +218,12 @@ def print_response(text):
 
 
 def run():
-    print("── Claude Shell v0.5 ──────────────────────────")
+    args = parse_args()
+
+    print("── Claude Shell v1.0 ──────────────────────────")
     print("Type your message. 'quit' or Ctrl+C to exit.")
     print("───────────────────────────────────────────────\n")
 
-    args = parse_args()
     shell = ClaudeShell(system_prompt=args.system)
 
     while True:
