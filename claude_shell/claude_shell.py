@@ -87,7 +87,7 @@ class ClaudeShell:
 
         kwargs = {
             "model": MODEL,
-            "max_tokens": 1024,
+            "max_tokens": 4096,
             "messages": self.history,
             "tools": [{"type": "web_search_20250305", "name": "web_search"}],
         }
