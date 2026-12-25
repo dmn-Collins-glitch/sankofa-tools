@@ -177,28 +177,33 @@ class ClaudeShell:
 
     def export_json(self, path):
         """
-        Write the session to a JSON file.
-
-        TODO 1: build a dict with at least: "exported" (ISO timestamp),
-                "model", "system_prompt", and "messages" (self.history).
-        TODO 2: open `path` for writing inside a `with` block and use
-                json.dump(..., indent=2).
-        TODO 3: wrap the file I/O in try/except OSError, same
-                best-effort pattern as log_turn(). Return True or False
-                so the caller knows whether it worked.
+        Write the session to a JSON file. Returns True if it saves, False if not.
         """
+
+        data = {
+            "exported": datetime.now().isoformat(),
+            "model": MODEL,
+            "system_prompt": self.system_prompt,
+            "messages": self.history,
+        }
+        try:
+            with open(path, "w") as f:
+                json.dump(data, f, indent=2)
+        except OSError as e:
+            print(f"[Warning: could not export session — {e}]")
+            return False
+        return True
 
 
 def parse_args():
     """
-    TODO 1: create an argparse.ArgumentParser with a short description.
-    TODO 2: add --system (string, default None): the system prompt text.
-    TODO 3: add --export (string, default None): path to write JSON on exit.
-    TODO 4: add --no-stream (flag, action="store_true"): fall back to ask().
-    TODO 5: return parser.parse_args()
+    Read the command-line flags, such as --system, and return them for run() to use.
     """
     parser = argparse.ArgumentParser(description="chat with Claude in the terminal")
     parser.add_argument("--system", default=None, help="system prompt text")
+    parser.add_argument(
+        "--export", default=None, help="path to save the session as JSON"
+    )
     return parser.parse_args()
 
 
@@ -232,10 +237,6 @@ def run():
             print("Exiting.")
             break
 
-        # TODO (after ask_stream works): if not args.no_stream, call
-        #   print("\nClaude: ", end="")
-        #   response, error = shell.ask_stream(user_input)
-        # and skip print_response() since the text already printed live.
         print("\nClaude: ", end="")
         response, error = shell.ask_stream(user_input)
         if error:
@@ -245,7 +246,10 @@ def run():
 
         shell.log_turn(user_input, response_text=response)
 
-    # TODO (after export_json works): if args.export, call
+    if args.export:
+        if shell.export_json(args.export):
+            print(f"Saved to {args.export}")
+
     #   shell.export_json(args.export) and report whether it succeeded.
 
 
