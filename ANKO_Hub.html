@@ -10,7 +10,7 @@
 <script>try{const t=localStorage.getItem('v11_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>
 /* ANKO Hub (v2). Its own page: the v1 Dashboard stays separate. Same storage keys, same site, so no transfer needed.
-   Read-only since 2026-12-08: the private threads file is the single source of truth and Claude Chat is its only writer.
+   Read-only since 2026-12-08: the private threads file is the single source of truth and Claude writes it (regular chat, or the ANKO project).
    Reads v15_hub (threads, season, rhythm, log), de_cs ("I can now"), v9d_sessions (touched days).
    Writes v15_hub only when you load a threads file, and v11_theme. */
 :root{--fd:'Outfit',sans-serif;--fb:'Inter',system-ui,sans-serif}
@@ -94,19 +94,19 @@ body.drop .hb{outline:3px dashed var(--p-gold);outline-offset:-8px}
 
   <section class="hb-sec" aria-labelledby="lgH">
     <h4 id="lgH">Where you've been</h4>
-    <p class="sub">This week's touches, since Sunday, newest first. Claude Chat adds one line set each time you close a session.</p>
+    <p class="sub">This week's touches, since Sunday, newest first. Claude adds one line set each time you close a session.</p>
     <div id="lgList"></div>
   </section>
 
   <section class="hb-sec" aria-labelledby="thH">
     <h4 id="thH">Threads</h4>
-    <p class="sub">One next action each. No due dates. They change in Claude Chat, then arrive here with the threads file.</p>
+    <p class="sub">One next action each. No due dates. They change in Claude, then arrive here with the threads file.</p>
     <div id="thList"></div>
   </section>
 
   <section class="hb-sec" aria-labelledby="ldH">
     <h4 id="ldH">Threads file</h4>
-    <p class="sub">The hub only shows your threads file; it never edits it. When Claude Chat gives you a new one, save it over the old file, then load it here on each device you use. On a Mac you can also drop the file onto this page. Practice results don't travel in this file: <a href="Sankofa_Transfer.html" style="color:inherit">Combine devices</a> carries them, and your threads with them.</p>
+    <p class="sub">The hub only shows your threads file; it never edits it. When Claude gives you a new one, save it over the old file, then load it here on each device you use. On a Mac you can also drop the file onto this page. Practice results don't travel in this file: <a href="Sankofa_Transfer.html" style="color:inherit">Combine devices</a> carries them, and your threads with them.</p>
     <label class="hb-file">Load threads file<input type="file" accept=".json,application/json" onchange="importThreads(event)"></label><span class="hb-msg" id="hbMsg" role="status"></span>
     <div id="hbConfirm"></div>
   </section>
@@ -124,7 +124,7 @@ function openPractice(){location.href='ANKO_Practice.html';}
 let sessions=[];try{const s=JSON.parse(localStorage.getItem('v9d_sessions')||'[]');if(Array.isArray(s))sessions=s.filter(x=>x&&x.date);}catch(e){}
 let hub={season:1,rhythm:[],threads:[]};
 function loadHub(){try{const h=JSON.parse(localStorage.getItem('v15_hub')||'null');if(h&&Array.isArray(h.threads))hub=h;}catch(e){}}
-// The touch log: [{date, thread, covered, stumbles:[], next}], appended by Claude Chat at close. Newest first here.
+// The touch log: [{date, thread, covered, stumbles:[], next}], appended by Claude at close. Newest first here.
 const hubLog=()=>(Array.isArray(hub.log)?hub.log:[]).filter(e=>e&&e.date).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const lastLog=name=>hubLog().find(e=>e.thread===name)||null;
 // The file's date: its "updated" stamp, else its newest log entry.
@@ -201,7 +201,7 @@ function renderPath(){
   }
   const ti=pvMainIndex(d),t=hub.threads[ti],pi=pvProjectIndex(d,ti);
   const head=r.theme?`${dayLong}. ${escH(r.theme)}.`:`${dayLong}.`;
-  const lede=(r.rest?escH(r.rest)+'. ':'')+(d===0?"Ask Claude Chat for the week's brief, bring it to Anko planning, and adjust only what the work asks for.":'One move on one thread counts. Close it in Claude Chat and it lands here.');
+  const lede=(r.rest?escH(r.rest)+'. ':'')+(d===0?"Ask Claude for the week's brief, bring it to Anko planning, and adjust only what the work asks for.":'One move on one thread counts. Close it in Claude and it lands here.');
   // Last line: the newest log entry for the thread, else the older last/lastDate fields.
   const lastLine=x=>{const e=lastLog(x.name);
     if(e)return `<p class="pv-last"><b>Last:</b> ${escH(e.covered||'')} · ${escH(niceDate(e.date))}</p>`;
@@ -210,7 +210,7 @@ function renderPath(){
   const stepCard=(i,main)=>{const x=hub.threads[i];
     const ctl=main?`<div class="pv-row"><button class="pv-btn" onclick="openPractice()">Practice</button>${peek}</div>`:'';
     const k=main?(d===0?'planning move':'Anko touch · next step on the trail'):`${dayLong} project`;
-    return `<div class="pv-step${main?'':' pv-proj'}"><div class="k">${escH(x.name)} · ${k}</div><h3>${escH(x.next||'No next action yet. Write one in Claude Chat.')}</h3>${lastLine(x)}${ctl}</div>`;};
+    return `<div class="pv-step${main?'':' pv-proj'}"><div class="k">${escH(x.name)} · ${k}</div><h3>${escH(x.next||'No next action yet. Write one in Claude.')}</h3>${lastLine(x)}${ctl}</div>`;};
   // Side trails: the next two live threads. Optional, never owed.
   const sideCard=i=>{const x=hub.threads[i];
     return `<div class="pv-card"><h4>Side trail · ${escH(x.name)}</h4><p>${escH(x.next||'No next action yet')}</p>${lastLine(x)}</div>`;};
@@ -244,7 +244,7 @@ function drawPathTrail(){
   s.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${path}" fill="none" stroke="${ink}" stroke-width="10" stroke-linejoin="round" opacity=".18"/>${cur?`<path d="${walked}" fill="none" stroke="${ink}" stroke-width="10" stroke-linejoin="round"/>`:''}
   ${pts.map((p,i)=>i===cur?`<circle cx="${p[0]}" cy="${p[1]}" r="20" fill="var(--p-gold)" stroke="${ink}" stroke-width="4"/><path d="M${p[0]-5} ${p[1]-12} L${p[0]+5} ${p[1]-7} L${p[0]-5} ${p[1]-1} L${p[0]+5} ${p[1]+5} L${p[0]-5} ${p[1]+11}" fill="none" stroke="#2b1d0e" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`
     :`<circle cx="${p[0]}" cy="${p[1]}" r="${i<cur?9:7}" fill="${i<cur?ink:'var(--p-bg)'}" stroke="${ink}" stroke-width="3"/>`).join('')}
-  ${pts.map(lab).join('')}<text x="${vert?W/2:24}" y="${H-6}" text-anchor="${vert?'middle':'start'}" font-family="Inter" font-size="12" fill="${ink}" opacity=".7">${N>1?'Behind you is closed. Ahead has no dates.':'Ask Claude Chat to add a trail to this thread in your threads file.'}</text></svg>`;
+  ${pts.map(lab).join('')}<text x="${vert?W/2:24}" y="${H-6}" text-anchor="${vert?'middle':'start'}" font-family="Inter" font-size="12" fill="${ink}" opacity=".7">${N>1?'Behind you is closed. Ahead has no dates.':'Ask Claude to add a trail to this thread in your threads file.'}</text></svg>`;
 }
 
 // ── threads list (read-only) ──
@@ -261,7 +261,7 @@ let lgAll=false;
 function weekStart(){const n=parseLD(todayStr());n.setDate(n.getDate()-n.getDay());return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
 function renderLog(){
   const el=document.getElementById('lgList'),all=hubLog(),ws=weekStart(),week=all.filter(e=>String(e.date)>=ws),older=all.length-week.length;
-  if(!all.length){el.innerHTML=`<p class="sub">${hub.threads.length?'No log in this threads file yet. The first close in Claude Chat starts it.':'Load your threads file below.'}</p>`;return;}
+  if(!all.length){el.innerHTML=`<p class="sub">${hub.threads.length?'No log in this threads file yet. The first close in Claude starts it.':'Load your threads file below.'}</p>`;return;}
   const shown=lgAll?all:week;
   el.innerHTML=(shown.length?shown.map(e=>{const st=(Array.isArray(e.stumbles)?e.stumbles:[e.stumbles]).filter(Boolean);
     return `<div class="lg"><div class="d">${escH(niceDate(e.date))}<small>${escH(e.thread||'')}</small></div><div class="c">${escH(e.covered||'')}</div>
@@ -273,7 +273,7 @@ let pendingHub=null;
 function setMsg(m){document.getElementById('hbMsg').textContent=m;}
 function applyHub(h){localStorage.setItem('v15_hub',JSON.stringify(h));loadHub();pendingHub=null;document.getElementById('hbConfirm').innerHTML='';renderAll();
   const fd=fileDate(hub);setMsg('Threads loaded'+(fd?' from '+niceDate(fd):'')+'.');}
-// Accepts {v15_hub:{...}} (the threads file), a full backup, or a bare hub object. Checks the shape Claude Chat writes.
+// Accepts {v15_hub:{...}} (the threads file), a full backup, or a bare hub object. Checks the shape Claude writes.
 function readHub(text){
   const d=JSON.parse(text);if(d&&d.app==='sankofa-transfer')throw new Error('that file is from Combine devices, so load it on that page');
   let h=d&&d.v15_hub!==undefined?d.v15_hub:d;
