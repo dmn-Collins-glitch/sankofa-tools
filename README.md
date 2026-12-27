@@ -17,11 +17,11 @@ You'll start empty. Your data stays on your device and is never sent to this rep
 
 **Practice** (`ANKO_Practice.html`) is going back to code I've already built and closed, with the source shut. Items come only from my own code and open as each chunk is done on the hub trail. There are three levels (recognize, use, fix), and only recognize gates moving on.
 
-**Claude Shell** (`claude_shell/`) is a Python command-line wrapper around the Claude API. I'm reading it line by line, breaking it on purpose and explaining it back.
+**Claude Shell** (`claude_shell/`) is a Python command-line wrapper around the Claude API. I built it chunk by chunk, breaking it on purpose and explaining it back, then read it through and explained it in my own words.
 
 **EvalKit** (`evalkit/`) is v0 of the human-judgment layer: I grade my own Claude Shell turns by hand. `python evalkit/evalkit.py grade <log file>` shows each logged turn and asks four pass/fail questions (did it answer what I asked, is it correct, does it fit the terminal window, does it read clean there with no raw markdown) plus an optional note. When a question is added, turns graded before it come back up and only the new question is asked. `python evalkit/evalkit.py summary` gives the pass rate for each one and lists the notes. Standard library only. My real log and my judgments stay on my machine and are gitignored; `evalkit/sample_log.txt` is made-up data to try it on.
 
-**Sunday scan** (`snkf_protocol/`) runs once a week before planning. Claude searches a few sources, each tied to a live thread, and says whether anything changes that thread's next action. I accept or override every call before it counts.
+**Sunday scan** (`snkf_protocol/`) runs once a week before planning. It's the next file I'm reading the same way. Claude searches a few sources, each tied to a live thread, and says whether anything changes that thread's next action. I accept or override every call before it counts.
 
 **Combine devices** (`Sankofa_Transfer.html`) carries practice results and threads from one device to another in a single file. Loading it combines both devices instead of replacing one: anything passed on either stays passed, and the newer threads win. The API key is left out on purpose.
 
